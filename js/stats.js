@@ -81,6 +81,30 @@ export function weeks(nights, settings, count = 12, endKey = lastNightKey()) {
   return out;
 }
 
+/** Mois calendaires couverts par la période [startKey, endKey], le plus récent en dernier.
+ *  Un mois coupé par la période est marqué `partial`. */
+export function months(nights, settings, startKey, endKey) {
+  const out = [];
+  let [y, m] = startKey.split('-').map(Number);
+  const [ey, em] = endKey.split('-').map(Number);
+  while (y < ey || (y === ey && m <= em)) {
+    const first = `${y}-${String(m).padStart(2, '0')}-01`;
+    const last = addDays(m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`, -1);
+    const from = first < startKey ? startKey : first;
+    const to = last > endKey ? endKey : last;
+    const list = sortedNights(nights).filter((n) => n.key >= from && n.key <= to);
+    const s = summary(list, settings);
+    out.push({
+      start: first,
+      ...s,
+      level: list.length ? levelIndex(s.avgDur, settings.cuts) : null,
+      partial: from !== first || to !== last,
+    });
+    if (++m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+
 const round5 = (x) => Math.max(5, Math.round(x / 5) * 5);
 
 /** Heure de coucher conseillée pour une nuit d'un niveau donné, selon l'heure de réveil visée */

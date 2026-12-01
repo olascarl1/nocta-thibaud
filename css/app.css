@@ -502,3 +502,26 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 .gd-cap-txt.gs3, .gd-progress i.gs3 { animation-delay: 6s; }
 .gd-cap-txt.gs4, .gd-progress i.gs4 { animation-delay: 9s; }
 .gd-finger { z-index: 3; }
+
+/* Stats : menu des plages et cartes qu'on fait glisser d'une période à l'autre */
+.top .range-select {
+  -webkit-appearance: none; appearance: none; min-height: 34px; padding: 5px 30px 5px 13px;
+  border-radius: 999px; font-size: 16px; font-weight: 600; margin-bottom: 2px;
+  background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='white' stroke-opacity='.7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center / 12px;
+}
+.swipe { touch-action: pan-y; transition: transform .25s cubic-bezier(.2, .9, .3, 1); }
+.swipe .card-head { flex-wrap: wrap; row-gap: 2px; }
+.per-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; color: var(--muted); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.per-btn { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); }
+.per-btn:not(:disabled):active { background: var(--surface-2); }
+.per-btn:disabled { opacity: .2; }
+.per-btn svg { width: 14px; height: 14px; }
+.per-empty { padding: 14px 0 6px; }
+.kpi-group .group-head { padding: 0 4px; margin-bottom: 8px; }
+.table-card summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; list-style: none; }
+.table-card summary::-webkit-details-marker { display: none; }
+.table-card summary .per-nav { font-weight: 400; }
+.slide-prev { animation: slide-prev .3s cubic-bezier(.2, .9, .3, 1); }
+.slide-next { animation: slide-next .3s cubic-bezier(.2, .9, .3, 1); }
+@keyframes slide-prev { from { transform: translateX(-32px); opacity: .15; } }
+@keyframes slide-next { from { transform: translateX(32px); opacity: .15; } }
