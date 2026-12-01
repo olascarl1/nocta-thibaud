@@ -415,3 +415,90 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 .wg-lock-col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .wg-lock-col .lk-r { min-width: 0; width: 100%; }
 .widget-promo .btn-row .btn.primary { flex: 1.7; }
+
+/* ---------- Guide animé « Ajouter un widget » (boucle de 12 s, 3 s par scène) ---------- */
+.sheet { max-height: 92dvh; overflow-y: auto; }
+.gd-phone { width: 190px; margin: 14px auto 0; padding: 7px; border-radius: 34px; background: #1a1a22; box-shadow: 0 0 0 1px #2a2a35, 0 20px 50px -20px rgba(47, 107, 255, .5); }
+.gd-screen { position: relative; height: 340px; border-radius: 28px; overflow: hidden;
+  background: radial-gradient(80% 60% at 20% 10%, rgba(47, 107, 255, .55), transparent 60%),
+              radial-gradient(70% 60% at 90% 80%, rgba(139, 92, 246, .55), transparent 60%), #05050a; }
+.gd-scene { position: absolute; inset: 0; opacity: 0; animation: gd-scene 12s infinite both; }
+.gs1 { animation-delay: 0s; } .gs2 { animation-delay: 3s; } .gs3 { animation-delay: 6s; } .gs4 { animation-delay: 9s; }
+@keyframes gd-scene { 0% { opacity: 0; } 3% { opacity: 1; } 23% { opacity: 1; } 25.5% { opacity: 0; } 100% { opacity: 0; } }
+
+.gd-grid { position: absolute; top: 40px; left: 16px; right: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 12px; }
+.gd-grid i { aspect-ratio: 1; border-radius: 9px; opacity: .9; }
+.gs1 .gd-grid i { animation: gd-wiggle 12s infinite; }
+.jiggle .gd-grid i, .gd-grid i:nth-child(odd) { transform-origin: 50% 50%; }
+.jiggle .gd-grid i { animation: gd-shake .28s infinite alternate; }
+.jiggle .gd-grid i:nth-child(even) { animation-delay: .14s; }
+.jiggle.dim { filter: blur(1px); opacity: .35; }
+@keyframes gd-shake { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+/* scène 1 : les icônes se mettent à bouger après l'appui long */
+@keyframes gd-wiggle { 0%, 12% { transform: none; } 14% { transform: rotate(-3deg); } 16% { transform: rotate(3deg); } 18% { transform: rotate(-3deg); } 20% { transform: rotate(3deg); } 22%, 100% { transform: none; } }
+
+.gd-finger { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
+  background: rgba(255, 255, 255, .85); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+.gd-ripple { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .8); opacity: 0; }
+.f1 { left: 50%; top: 250px; animation: gd-press 12s infinite; }
+.f2 { left: 70px; top: 58px; animation: gd-tap 12s 3s infinite both; }
+.f3 { left: 80px; top: 214px; animation: gd-tap 12s 6s infinite both; }
+.f4 { left: 50%; top: 292px; animation: gd-tap 12s 9s infinite both; }
+.f1 .gd-ripple { animation: gd-ripple 12s infinite; }
+.f2 .gd-ripple, .f3 .gd-ripple, .f4 .gd-ripple { animation: gd-ripple-tap 12s infinite both; }
+.f2 .gd-ripple { animation-delay: 3s; } .f3 .gd-ripple { animation-delay: 6s; } .f4 .gd-ripple { animation-delay: 9s; }
+/* appui long : le doigt arrive, appuie ~1 s, l'onde s'agrandit */
+@keyframes gd-press { 0% { transform: translateY(40px); opacity: 0; } 4% { transform: none; opacity: 1; } 6% { transform: scale(.85); } 14% { transform: scale(.85); } 17% { transform: none; } 22% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes gd-ripple { 0%, 6% { opacity: 0; transform: scale(.6); } 8% { opacity: 1; } 14% { opacity: 0; transform: scale(2.2); } 100% { opacity: 0; } }
+@keyframes gd-tap { 0% { transform: translate(30px, 40px); opacity: 0; } 6% { transform: none; opacity: 1; } 10% { transform: scale(.8); } 13% { transform: none; } 22% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes gd-ripple-tap { 0%, 9% { opacity: 0; transform: scale(.6); } 11% { opacity: 1; } 17% { opacity: 0; transform: scale(2); } 100% { opacity: 0; } }
+
+.gd-edit { position: absolute; top: 14px; left: 14px; padding: 4px 10px; border-radius: 99px; font-size: 10px; font-weight: 600; background: rgba(255, 255, 255, .22); }
+.gd-menu { position: absolute; top: 40px; left: 14px; z-index: 2; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden;
+  background: rgba(30, 30, 40, .95); font-size: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.gd-menu span { padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, .08); white-space: nowrap; }
+.gd-menu .on { background: rgba(47, 107, 255, .35); font-weight: 600; }
+
+.gd-gallery { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px;
+  border-radius: 22px 22px 0 0; background: rgba(22, 22, 30, .97); }
+.gs3 .gd-gallery { animation: gd-slide 12s 6s infinite both; }
+@keyframes gd-slide { 0% { transform: translateY(100%); } 5% { transform: none; } 100% { transform: none; } }
+.gd-gallery.tall { height: 82%; align-items: center; }
+.gd-search { font-size: 10px; color: var(--muted); background: rgba(255, 255, 255, .08); border-radius: 9px; padding: 6px 8px; }
+.gd-row { display: flex; align-items: center; gap: 8px; font-size: 11px; padding: 6px 4px; border-radius: 9px; }
+.gd-row i { width: 22px; height: 22px; border-radius: 6px; }
+.gd-row.on { background: rgba(47, 107, 255, .25); font-weight: 600; }
+.gd-app { background: var(--grad); }
+.gd-preview { width: 112px; aspect-ratio: 1; margin-top: 10px; border-radius: 20px; padding: 11px; display: flex; flex-direction: column;
+  background: #0b0b12; border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.gd-preview b { font-size: 24px; margin-top: auto; }
+.gd-cap { font-size: 7.5px; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.gd-cap i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.gd-lv { font-size: 8.5px; color: var(--c); font-weight: 600; }
+.gd-dots { display: flex; gap: 4px; } .gd-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .25); } .gd-dots i.on { background: #fff; }
+.gd-add { margin-top: auto; padding: 7px 14px; border-radius: 99px; font-size: 10px; font-weight: 700; background: var(--blue); }
+
+.gd-captions { position: relative; height: 40px; margin-top: 12px; }
+.gd-cap-txt { position: absolute; inset: 0; text-align: center; font-size: 14px; font-weight: 600; opacity: 0; animation: gd-scene 12s infinite both; }
+.gd-progress { display: flex; justify-content: center; gap: 6px; }
+.gd-progress i { width: 22px; height: 3px; border-radius: 2px; background: var(--line-2); animation: gd-bar 12s infinite both; }
+@keyframes gd-bar { 0% { background: var(--line-2); } 2% { background: var(--blue); } 24% { background: var(--blue); } 26%, 100% { background: var(--line-2); } }
+.gd-steps { margin-top: 10px; }
+.gd-wait { text-align: center; }
+.gd-web { margin-top: 4px; }
+
+.gd-success { text-align: center; padding: 24px 0 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.gd-check { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 32px; font-weight: 700; color: #05050a;
+  background: var(--apple); box-shadow: 0 0 40px rgba(140, 224, 74, .5); animation: gd-pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes gd-pop { from { transform: scale(.3); opacity: 0; } }
+
+/* Mouvements réduits : on fige chaque scène et on affiche les étapes en texte */
+@media (prefers-reduced-motion: reduce) {
+  .gd-phone, .gd-captions, .gd-progress { display: none; }
+  .gd-steps { display: block; }
+}
+/* décalage de chaque scène (placé après les raccourcis « animation » qui le remettent à 0) */
+.gd-cap-txt.gs2, .gd-progress i.gs2 { animation-delay: 3s; }
+.gd-cap-txt.gs3, .gd-progress i.gs3 { animation-delay: 6s; }
+.gd-cap-txt.gs4, .gd-progress i.gs4 { animation-delay: 9s; }
+.gd-finger { z-index: 3; }

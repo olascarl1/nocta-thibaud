@@ -100,27 +100,81 @@ export function widgetSection(ctx, { top }) {
   </section>`;
 }
 
-/** Guide d'ajout (fenêtre du bas). iOS ne permet pas à une app d'ajouter un widget elle-même. */
-export function renderGuide() {
-  const steps = isNative
-    ? [
-      ['Écran d’accueil', 'Appui long sur un espace vide jusqu’à ce que les icônes bougent.'],
-      ['Bouton « Modifier » › « Ajouter un widget »', 'En haut à gauche de l’écran.'],
-      ['Cherche « Nocta »', 'Choisis la taille petite ou moyenne, puis « Ajouter le widget ».'],
-      ['Écran verrouillé (optionnel)', 'Appui long sur l’écran verrouillé › Personnaliser › touche la zone des widgets › Nocta.'],
-    ]
-    : [
-      ['Installe d’abord Nocta', 'Les widgets iPhone ne sont disponibles que dans l’app Nocta pour iPhone.'],
-      ['En attendant : l’écran d’accueil', 'Dans Safari, bouton Partager › « Sur l’écran d’accueil » pour ouvrir Nocta en plein écran.'],
-    ];
+/** Mini écran d'iPhone qui rejoue les 4 gestes en boucle (12 s, 3 s par scène). */
+function guideAnimation(w) {
+  const icons = ['#2F6BFF', '#8B5CF6', '#FF9F43', '#8CE04A', '#FF4D5E', '#FFD84D', '#1c1c24', '#5AC8FA', '#2F6BFF', '#8B5CF6', '#8CE04A', '#3a3a48'];
+  const grid = `<div class="gd-grid">${icons.map((c) => `<i style="background:${c}"></i>`).join('')}</div>`;
+  const finger = (cls) => `<span class="gd-finger ${cls}"><span class="gd-ripple"></span></span>`;
+  const lv = w.last ? Object.fromEntries(LEVELS.map((l) => [l.id, l]))[w.last.level] : LEVELS[4];
+  return `<div class="gd-phone" aria-hidden="true">
+    <div class="gd-screen">
+      <div class="gd-scene gs1">${grid}${finger('f1')}</div>
+      <div class="gd-scene gs2">
+        <span class="gd-edit">Modifier</span>
+        <div class="gd-menu"><span class="on">＋ Ajouter un widget</span><span>Modifier les pages</span></div>
+        <div class="jiggle">${grid}</div>${finger('f2')}
+      </div>
+      <div class="gd-scene gs3">
+        <div class="jiggle dim">${grid}</div>
+        <div class="gd-gallery">
+          <span class="gd-search">⌕ Rechercher des widgets</span>
+          <span class="gd-row on"><i class="gd-app"></i>Nocta</span>
+          <span class="gd-row"><i style="background:#5AC8FA"></i>Météo</span>
+          <span class="gd-row"><i style="background:#FF4D5E"></i>Calendrier</span>
+        </div>${finger('f3')}
+      </div>
+      <div class="gd-scene gs4">
+        <div class="gd-gallery tall">
+          <div class="gd-preview" style="--c:${lv.color}">
+            <span class="gd-cap"><i></i>CETTE NUIT</span>
+            <b class="num">${w.last ? fmtDur(w.last.min) : '7h30'}</b>
+            <span class="gd-lv">${lv.name} · ${lv.label}</span>
+          </div>
+          <span class="gd-dots"><i class="on"></i><i></i><i></i></span>
+          <span class="gd-add">＋ Ajouter le widget</span>
+        </div>${finger('f4')}
+      </div>
+    </div>
+  </div>
+  <div class="gd-captions" aria-live="off">
+    <p class="gd-cap-txt gs1">Appui long sur un espace vide de l’écran d’accueil</p>
+    <p class="gd-cap-txt gs2">Touche « Modifier », puis « Ajouter un widget »</p>
+    <p class="gd-cap-txt gs3">Cherche « Nocta » dans la liste</p>
+    <p class="gd-cap-txt gs4">Choisis une taille, puis « Ajouter le widget »</p>
+  </div>
+  <div class="gd-progress"><i class="gs1"></i><i class="gs2"></i><i class="gs3"></i><i class="gs4"></i></div>`;
+}
+
+/** Guide d'ajout (fenêtre du bas). iOS ne permet pas à une app d'ajouter un widget elle-même :
+ *  on montre les gestes, puis on détecte le widget quand l'utilisateur revient dans Nocta. */
+export function renderGuide(ctx) {
+  const m = ctx.state.ui.modal || {};
+  if (m.status === 'success') {
+    return `
+      <div class="modal-backdrop"></div>
+      <div class="sheet success" role="dialog" aria-modal="true" aria-labelledby="wg-title">
+        <div class="sheet-grip"></div>
+        <div class="gd-success"><span class="gd-check">✓</span><h2 id="wg-title">Widget ajouté</h2>
+        <p class="sub">Il se mettra à jour à chaque nuit synchronisée.</p></div>
+      </div>`;
+  }
+  const w = widgetSnapshot(ctx.state);
   return `
     <div class="modal-backdrop" data-action="close-modal"></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wg-title">
       <div class="sheet-grip"></div>
       <h2 id="wg-title">Ajouter un widget</h2>
-      <ol class="how">${steps.map(([t, d], i) => `
-        <li><span class="how-ic" style="--c:${['#2F6BFF', '#8B5CF6', '#8CE04A', '#FFD84D'][i]}">${i + 1}</span><div><b>${t}</b><span>${d}</span></div></li>`).join('')}
-      </ol>
+      ${isNative ? '' : '<p class="hint gd-web">Les widgets sont disponibles dans l’app Nocta pour iPhone. Ici, tu peux ajouter le site à l’écran d’accueil : Safari › Partager › « Sur l’écran d’accueil ».</p>'}
+      ${guideAnimation(w)}
+      <details class="more gd-steps" ${matchMedia('(prefers-reduced-motion: reduce)').matches ? 'open' : ''}><summary>Voir les étapes en texte</summary>
+        <ol class="how">
+          <li><span class="how-ic" style="--c:#2F6BFF">1</span><div><b>Écran d’accueil</b><span>Appui long sur un espace vide, jusqu’à ce que les icônes bougent.</span></div></li>
+          <li><span class="how-ic" style="--c:#8B5CF6">2</span><div><b>« Modifier » › « Ajouter un widget »</b><span>En haut à gauche de l’écran.</span></div></li>
+          <li><span class="how-ic" style="--c:#8CE04A">3</span><div><b>Cherche « Nocta »</b><span>Choisis la taille petite ou moyenne, puis « Ajouter le widget ».</span></div></li>
+          <li><span class="how-ic" style="--c:#FFD84D">4</span><div><b>Écran verrouillé (optionnel)</b><span>Appui long sur l’écran verrouillé › Personnaliser › zone des widgets › Nocta.</span></div></li>
+        </ol>
+      </details>
+      ${isNative ? `<p class="hint gd-wait">${m.status === 'notyet' ? 'Pas encore détecté. Ajoute le widget, puis reviens dans Nocta : cette fenêtre se fermera toute seule.' : 'Va sur l’écran d’accueil et ajoute le widget. À ton retour dans Nocta, il sera détecté automatiquement.'}</p>` : ''}
       <div class="btn-row">
         <button class="btn ghost" data-action="close-modal">Fermer</button>
         ${isNative ? '<button class="btn primary" data-action="widget-done">C’est fait</button>' : ''}
@@ -129,14 +183,21 @@ export function renderGuide() {
 }
 
 export const actions = {
-  'widget-add': (el, ctx) => { ctx.state.ui.modal = { type: 'widget-guide' }; ctx.renderModal(); },
+  'widget-add': (el, ctx) => {
+    // On mémorise le nombre de widgets déjà installés pour détecter le nouveau
+    ctx.state.ui.modal = { type: 'widget-guide', baseline: ctx.state.settings.widgetCount || 0, status: 'idle' };
+    ctx.renderModal();
+  },
   'widget-later': (el, ctx) => {
     ctx.state.settings.widgetDismissals = (ctx.state.settings.widgetDismissals || 0) + 1;
     ctx.persist();
     ctx.render();
   },
   'widget-done': async (el, ctx) => {
-    ctx.closeModal();
-    await ctx.refreshWidgetStatus();
+    const found = await ctx.checkNewWidget();
+    if (!found && ctx.state.ui.modal?.type === 'widget-guide') {
+      ctx.state.ui.modal.status = 'notyet';
+      ctx.renderModal();
+    }
   },
 };

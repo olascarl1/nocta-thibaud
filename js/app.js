@@ -57,16 +57,32 @@ const ctx = {
   },
   /** App iOS : un widget Nocta est-il déjà sur l'écran d'accueil ou verrouillé ? */
   async refreshWidgetStatus() {
-    if (!isNative) return;
+    if (!isNative) return null;
     try {
       const families = (await call('widgetInfo')) || [];
       const installed = families.length > 0;
-      if (installed !== !!state.settings.widgetInstalled) {
+      if (installed !== !!state.settings.widgetInstalled || families.length !== state.settings.widgetCount) {
         state.settings.widgetInstalled = installed;
+        state.settings.widgetCount = families.length;
         save(state);
-        render();
+        if (state.ui.modal?.type !== 'widget-guide') render();
       }
-    } catch { /* ancienne version de l'app : on ignore */ }
+      return families.length;
+    } catch { return null; /* ancienne version de l'app : on ignore */ }
+  },
+  /** Guide ouvert : un widget de plus qu'à l'ouverture ? → « Widget ajouté ✓ » puis fermeture */
+  async checkNewWidget() {
+    const m = state.ui.modal;
+    if (m?.type !== 'widget-guide' || m.status === 'success') return false;
+    const n = await ctx.refreshWidgetStatus();
+    if (n == null || n <= (m.baseline || 0)) return false;
+    m.status = 'success';
+    renderModal();
+    setTimeout(() => {
+      if (state.ui.modal === m) { state.ui.modal = null; renderModal(); }
+      render(); // la carte Widgets passe en bas de Stats
+    }, 1800);
+    return true;
   },
   loadDemo() {
     const demo = generateDemo({ latencyMin: state.settings.latencyMin, settings: state.settings });
@@ -102,7 +118,7 @@ function renderModal() {
   const m = state.ui.modal;
   modalRoot.innerHTML = m?.type === 'editor' ? editor.render(ctx, m.key)
     : m?.type === 'filter' ? filtersView.renderEditor(ctx)
-    : m?.type === 'widget-guide' ? widgets.renderGuide()
+    : m?.type === 'widget-guide' ? widgets.renderGuide(ctx)
     : '';
   document.body.classList.toggle('modal-open', !!m);
 }
@@ -178,7 +194,26 @@ function autoSync() {
   lastAutoSync = Date.now();
   ctx.syncHealth(14).catch(() => {});
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoSync(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  autoSync();
+  watchWidget();
+});
+
+// Retour dans l'app avec le guide ouvert : iOS peut mettre un instant à enregistrer
+// le nouveau widget, on vérifie toutes les 1,5 s pendant 15 s.
+let widgetWatch = null;
+function watchWidget() {
+  if (!isNative || state.ui.modal?.type !== 'widget-guide') return;
+  clearInterval(widgetWatch);
+  let tries = 0;
+  const tick = async () => {
+    tries++;
+    if (await ctx.checkNewWidget() || tries >= 10 || state.ui.modal?.type !== 'widget-guide') clearInterval(widgetWatch);
+  };
+  tick();
+  widgetWatch = setInterval(tick, 1500);
+}
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

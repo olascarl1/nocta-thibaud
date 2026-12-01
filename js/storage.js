@@ -25,6 +25,7 @@ export function defaultSettings() {
     trackingSince: null,  // première nuit où le temps d'écran est mesuré
     widgetDismissals: 0,  // « Plus tard » sur la proposition de widget (3 → carte en bas de Stats)
     widgetInstalled: false,
+    widgetCount: 0,       // nombre de widgets Nocta installés (iOS)
     onboarded: false,
   };
 }
