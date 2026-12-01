@@ -31,3 +31,22 @@ export async function syncHealth(state, days = 30) {
   state.settings.lastSync = new Date().toISOString();
   return { added, updated, found: list.length };
 }
+
+/** Envoie les filtres à iOS : planification DeviceActivity + blocage immédiat si besoin */
+export function pushFilters(state) {
+  const filters = (state.filters || []).map(({ id, name, start, end, days, mode, exceptionsPerWeek, enabled }) => (
+    { id, name, start, end, days, mode, exceptionsPerWeek, enabled }
+  ));
+  return call('saveFilters', { json: JSON.stringify(filters), bed: state.settings.targetBed, wake: state.settings.targetWake });
+}
+
+/** Récupère l'état Temps d'écran et le temps d'écran nocturne mesuré par l'extension iOS */
+export async function syncScreenTime(state) {
+  state.settings.screenTime = await call('stStatus');
+  if (state.settings.screenTime !== 'approved') return;
+  const usage = (await call('usage')) || {};
+  state.usage = { ...(state.usage || {}), ...usage };
+  // Pauses en cours connues d'iOS (au cas où l'app a été fermée)
+  const pauses = (await call('pauses')) || {};
+  state.pauses = { ...(state.pauses || {}), ...pauses };
+}

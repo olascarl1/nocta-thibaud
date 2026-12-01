@@ -3,6 +3,8 @@ import { lastNightKey, addDays, fmtClock, fmtDur, fmtGap, fmtNightLabel, esc, DO
 import { streaks, summary, lastDays, advice, bedtimeFor } from '../stats.js';
 import { nightTimeline, ring } from '../charts.js';
 import { isNative } from '../native.js';
+import { nightScore, tonightFilter, MODES } from '../filters.js';
+import { sobrietyCard } from './filters.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -44,6 +46,7 @@ function empty() {
 
 export function render(ctx) {
   const { nights, settings, events } = ctx.state;
+  const state = ctx.state;
   const now = new Date();
   const header = `<header class="top">
       <div><p class="eyebrow">${DOW_SHORT[dowMon(dateKey(now))]}. ${now.getDate()} ${MONTHS[now.getMonth()]}</p>
@@ -67,6 +70,8 @@ export function render(ctx) {
 
   const weekLv = week.n ? LEVELS[week.level] : null;
   const next = li < 4 ? LEVELS[li + 1] : null;
+  const ns = nightScore(state, key);
+  const tf = tonightFilter(state);
 
   return `${header}
     <section class="card hero" style="--c:${lv.color}">
@@ -79,6 +84,8 @@ export function render(ctx) {
           <div class="ring-center"><b class="num">${fmtDur(n.duration)}</b><span>de sommeil</span></div></div>
         <div class="hero-side">
           <span class="pill big" style="--c:${lv.color}">${lv.name} · ${lv.label}</span>
+          <p class="score-line"><b class="num">${ns.score}</b><span>score de la nuit</span></p>
+          <p class="meta">${ns.sobriety ? `Sommeil ${ns.sleep} · sobriété ${ns.sobriety.score}` : `Sommeil ${ns.sleep} · sobriété non mesurée`}</p>
           <p class="sub">${next ? `Encore ${fmtGap(settings.cuts[li] - n.duration)} pour une nuit ${next.adj}.` : 'Nuit au top niveau. Bravo.'}</p>
           <p class="meta">${sourceLabel(n)}</p>
         </div>
@@ -96,12 +103,16 @@ export function render(ctx) {
       <div class="key">${n.source === 'health' ? '' : '<span><i class="k-tick"></i>Utilisation</span>'}<span><i class="k-lat"></i>Endormissement</span><span><i class="k-sleep"></i>Sommeil</span><span><i class="k-wake"></i>${n.source === 'health' ? 'Réveil nocturne' : 'Coup d’œil'}</span></div>
     </section>` : ''}
 
+    ${sobrietyCard(state, key, { link: true })}
+
     <section class="card tonight">
       <h2>Ce soir</h2>
       <p class="sub">Pour un réveil à ${settings.targetWake}, pose ton téléphone avant :</p>
       <div class="tonight-row">
         ${[4, 3].map((i) => `<div style="--c:${LEVELS[i].color}"><span class="pill" style="--c:${LEVELS[i].color}">Nuit ${LEVELS[i].adj}</span><b class="num">${bedtimeFor(i, settings)}</b></div>`).join('')}
       </div>
+      ${tf ? `<button class="tonight-filter" data-action="go" data-view="filters"><span class="pill sm" style="--c:${tf.f.mode === 'strict' ? '#8B5CF6' : '#2F6BFF'}">${MODES[tf.f.mode].label}</span><span>« ${esc(tf.f.name)} » bloque tes apps à <b class="num">${fmtClock(tf.t)}</b></span></button>`
+        : '<button class="tonight-filter" data-action="go" data-view="filters"><span>Aucun filtre ce soir. Créer un couvre-feu →</span></button>'}
     </section>
 
     <section class="card">

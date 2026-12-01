@@ -4,6 +4,7 @@ import Foundation
 import WebKit
 import HealthKit
 import WidgetKit
+import FamilyControls
 
 final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     weak var coordinator: WebAppCoordinator?
@@ -67,8 +68,83 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 replyHandler(nil, error.localizedDescription)
             }
 
+        // --- Temps d'écran : filtres de blocage ---------------------------------
+        case "stStatus":
+            replyHandler(Self.statusString(AuthorizationCenter.shared.authorizationStatus), nil)
+
+        case "stAuthorize":
+            Task { @MainActor in
+                do {
+                    try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
+                } catch {
+                    // Refus ou annulation : on renvoie simplement le statut
+                }
+                replyHandler(Self.statusString(AuthorizationCenter.shared.authorizationStatus), nil)
+            }
+
+        case "pickApps":
+            guard let id = body["id"] as? String else { return replyHandler(nil, "id manquant") }
+            let title = body["title"] as? String ?? "Apps"
+            guard let coordinator else { return replyHandler(nil, "Fenêtre indisponible") }
+            coordinator.presentPicker(id: id, title: title) { sel in
+                guard let sel else { return replyHandler(nil, nil) } // annulé
+                replyHandler([
+                    "apps": sel.applicationTokens.count,
+                    "categories": sel.categoryTokens.count,
+                    "domains": sel.webDomainTokens.count,
+                ], nil)
+            }
+
+        case "saveFilters":
+            guard let json = body["json"] as? String else { return replyHandler(nil, "filtres manquants") }
+            do {
+                let previous = FilterStore.knownIds // avant reconcile(), qui met cette liste à jour
+                let list = try FilterStore.setFilters(Data(json.utf8))
+                if AuthorizationCenter.shared.authorizationStatus == .approved {
+                    try FilterEngine.reschedule()
+                    try FilterEngine.scheduleNightUsage(bed: body["bed"] as? String ?? "23:00", wake: body["wake"] as? String ?? "07:00")
+                } else {
+                    FilterEngine.reconcile()
+                }
+                // Nettoie les sélections des filtres supprimés
+                let ids = Set(list.map(\.id))
+                for old in previous where !ids.contains(old) { FilterStore.removeSelection(old) }
+                replyHandler(true, nil)
+            } catch {
+                replyHandler(nil, error.localizedDescription)
+            }
+
+        case "pauseFilter":
+            guard let id = body["id"] as? String else { return replyHandler(nil, "id manquant") }
+            do {
+                try FilterEngine.pause(id, minutes: (body["minutes"] as? NSNumber)?.intValue ?? 15)
+                replyHandler(true, nil)
+            } catch {
+                replyHandler(nil, error.localizedDescription)
+            }
+
+        case "usage":
+            replyHandler(FilterStore.usage(), nil)
+
+        case "pauses":
+            var out: [String: Double] = [:]
+            for f in FilterStore.filters() {
+                if let until = FilterStore.pauseUntil(f.id), until > Date() { out[f.id] = until.timeIntervalSince1970 * 1000 }
+            }
+            replyHandler(out, nil)
+
         default:
             replyHandler(nil, "Action inconnue : \(action)")
+        }
+    }
+}
+
+extension NativeBridge {
+    static func statusString(_ s: AuthorizationStatus) -> String {
+        switch s {
+        case .approved: return "approved"
+        case .denied: return "denied"
+        default: return "notDetermined"
         }
     }
 }

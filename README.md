@@ -68,6 +68,28 @@ Une app SwiftUI qui affiche cette même web app dans une WebView, avec en plus :
 
 Dans l'app, l'inscription propose **« Connecter Apple Santé »**. Ensuite, la synchro se fait toute seule à l'ouverture et au retour dans l'app. Les nuits corrigées à la main ne sont jamais écrasées. La web app est copiée dans l'app à chaque build : modifier `js/` ou `css/` suffit, sans rien dupliquer.
 
+### Filtres (blocage d'apps) et sobriété numérique
+
+Onglet **Filtres**, juste après Nuit :
+
+- **Filtres** : des apps choisies avec le sélecteur d'Apple, une plage horaire (elle peut passer minuit), des jours, et un mode.
+  - **Normal** : pause de 15 min possible. Elle est comptée comme écart.
+  - **Strict** : aucun déblocage, sauf 0 à 3 **exceptions par semaine**. Pendant la plage, le filtre ne peut être ni modifié, ni désactivé, ni supprimé, et les données ne peuvent pas être effacées.
+- **Sobriété numérique** (sur 100) pour chaque nuit, de 18:00 à 12:00. Elle combine le temps d'écran nocturne sur les apps suivies (les 10 premières minutes sont tolérées), les pauses (−10 points chacune) et les exceptions (−15 points chacune). Apple ne donne pas le nombre de pick-ups aux apps : il n'entre donc pas dans le calcul.
+- **Score de la nuit** = 70 % sommeil + 30 % sobriété. Il s'affiche sur la page Nuit et dans Stats. La couleur de la nuit reste basée sur la durée.
+
+Côté iOS, deux extensions s'en chargent :
+
+| Extension | Rôle |
+|---|---|
+| `NoctaMonitor` (DeviceActivityMonitor) | iOS la réveille au début et à la fin de chaque plage, même app fermée. Elle pose et lève les blocages, termine les pauses et mesure le temps d'écran nocturne (seuils toutes les 5 min). |
+| `NoctaShield` (ShieldConfiguration) | Écran affiché quand on ouvre une app bloquée : nom du filtre, heure de fin, mode. |
+| `ScreenTime/FilterEngine.swift` | Logique partagée : plages, jours, pauses, un `ManagedSettingsStore` par filtre. |
+
+> **App Store** : Family Controls fonctionne en développement avec ton compte. Pour TestFlight et l'App Store, il faut demander à Apple l'autorisation « Family Controls (Distribution) » pour l'app **et** pour les deux extensions (`.monitor`, `.shield`), sur developer.apple.com/contact/request/family-controls-distribution.
+
+Le projet Xcode est généré par `ios/tools/generate_project.py`. Relance-le après avoir ajouté une cible.
+
 ### Compiler et lancer
 
 1. Installe **Xcode** (gratuit, Mac App Store, Xcode 16 ou plus récent).

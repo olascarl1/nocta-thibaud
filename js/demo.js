@@ -3,6 +3,7 @@
 
 import { MIN, HOUR, rng, parseKey, addDays, dowMon, lastNightKey } from './util.js';
 import { estimateNight } from './estimate.js';
+import { newFilter, templates } from './filters.js';
 
 function eventsForNight(key, r) {
   const evening = parseKey(key).getTime();
@@ -52,7 +53,26 @@ function eventsForNight(key, r) {
 }
 
 /** Simule `days` nuits jusqu'à hier soir, et les passe dans le moteur d'estimation. */
-export function generateDemo({ days = 84, latencyMin = 12, seed = 7 } = {}) {
+/** Filtres, temps d'écran nocturne et écarts simulés (sobriété numérique) */
+function demoSobriety(nights, settings, r) {
+  const tpl = templates(settings);
+  const filters = [
+    { ...newFilter(settings, tpl[0]), id: 'demo-reseaux', picked: { apps: 6, categories: 1, domains: 0 } },
+    { ...newFilter(settings, tpl[1]), id: 'demo-nuit', picked: { apps: 0, categories: 9, domains: 0 } },
+  ];
+  const usage = {};
+  const breaks = [];
+  for (const [key, n] of Object.entries(nights)) {
+    // Temps d'écran autour du coucher : souvent court, parfois une longue soirée
+    const minutes = Math.min(150, Math.round(r() < 0.25 ? r.exp(45) : r.exp(9)));
+    usage[key] = { minutes, last: n.bed };
+    if (r() < 0.16) breaks.push({ t: n.bed - 25 * MIN, filterId: 'demo-reseaux', kind: 'pause', minutes: 15 });
+    if (r() < 0.05) breaks.push({ t: n.bed + 40 * MIN, filterId: 'demo-nuit', kind: 'exception', minutes: 15 });
+  }
+  return { filters, usage, breaks, trackingSince: Object.keys(nights).sort()[0] || null };
+}
+
+export function generateDemo({ days = 84, latencyMin = 12, seed = 7, settings } = {}) {
   const r = rng(seed);
   const last = lastNightKey();
   const nights = {};
@@ -67,5 +87,6 @@ export function generateDemo({ days = 84, latencyMin = 12, seed = 7 } = {}) {
     nights[key] = n;
     if (i < 14) events[key] = ev; // on garde le détail des 14 dernières nuits
   }
-  return { nights, events };
+  const sob = settings ? demoSobriety(nights, settings, r) : { filters: [], usage: {}, breaks: [], trackingSince: null };
+  return { nights, events, ...sob };
 }

@@ -1,6 +1,7 @@
 import { LEVELS, levelIndex, streakThreshold } from '../thresholds.js';
 import { lastNightKey, fmtDur, fmtClock, fmtNightLabel, minToClock } from '../util.js';
 import { lastDays, summary, streaks, weeks, advice } from '../stats.js';
+import { nightScore, sobrietySummary, sobrietyTips } from '../filters.js';
 import { durationChart, scheduleChart, weeklyChart, distribution } from '../charts.js';
 
 const RANGES = [7, 30, 90];
@@ -24,7 +25,9 @@ export function render(ctx) {
   const p = summary(lastDays(nights, days, addDaysSafe(end, -days)), settings);
   const st = streaks(nights, streakThreshold(settings), end);
   const wk = weeks(nights, settings, 12, end);
-  const tips = advice(nights, settings, end);
+  // Alertes de sobriété d'abord, puis conseils sommeil, puis encouragements
+  const sobTips = sobrietyTips(ctx.state, end);
+  const tips = [...sobTips.filter((t) => t.tone !== 'good'), ...advice(nights, settings, end), ...sobTips.filter((t) => t.tone === 'good')].slice(0, 4);
 
   const seg = `<div class="segmented" role="tablist">${RANGES.map((r) => `<button role="tab" aria-selected="${r === days}" class="${r === days ? 'on' : ''}" data-action="stats-range" data-r="${r}">${r} j</button>`).join('')}</div>`;
 
@@ -53,6 +56,8 @@ export function render(ctx) {
       ${kpi('Durée moyenne', fmtDur(s.avgDur), p.n ? delta(s.avgDur, p.avgDur, ' min') : '')}
       ${kpi('Coucher moyen', minToClock(s.avgBed), `±${Math.round(s.bedStd)} min`)}
       ${kpi('Réveil moyen', minToClock(s.avgWake), `±${Math.round(s.wakeStd)} min`)}
+      ${kpi('Score de nuit', `${Math.round(list.reduce((a, n) => a + nightScore(ctx.state, n.key).score, 0) / list.length)}<small>/100</small>`, 'sommeil 70 % · sobriété 30 %')}
+      ${(() => { const sb = sobrietySummary(ctx.state, list.map((n) => n.key)); return kpi('Sobriété numérique', sb ? `${sb.score}<small>/100</small>` : '—', sb ? `${sb.minutes ?? '—'} min d’écran/nuit · ${sb.pauses + sb.exceptions} écart${sb.pauses + sb.exceptions > 1 ? 's' : ''}` : 'non mesurée'); })()}
       ${kpi('Série en cours', `${st.current}<small> nuits</small>`, `≥ ${fmtDur(streakThreshold(settings))}`)}
       ${kpi('Record', `${st.best}<small> nuits</small>`, st.bestEnd ? `jusqu’au ${fmtNightLabel(st.bestEnd)}` : '')}
     </div>

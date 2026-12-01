@@ -6,6 +6,9 @@ import WebKit
 #if canImport(UIKit)
 import UIKit
 #endif
+#if os(iOS)
+import FamilyControls
+#endif
 
 enum WebApp {
     static let scheme = "nocta"
@@ -130,6 +133,21 @@ final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
         alert.addAction(UIAlertAction(title: "Confirmer", style: .destructive) { _ in completionHandler(true) })
         guard let presenter else { return completionHandler(false) }
         presenter.present(alert, animated: true)
+    }
+
+    /// Sélecteur d'apps Apple (FamilyActivityPicker). Les jetons restent opaques : on ne connaît que leur nombre.
+    func presentPicker(id: String, title: String, completion: @escaping (FamilyActivitySelection?) -> Void) {
+        guard let presenter else { return completion(nil) }
+        var host: UIViewController?
+        let sheet = AppPickerSheet(selection: FilterStore.selection(id), title: title) { sel in
+            if let sel { FilterStore.setSelection(sel, for: id) }
+            host?.dismiss(animated: true)
+            completion(sel)
+        }
+        let controller = UIHostingController(rootView: sheet)
+        controller.isModalInPresentation = true
+        host = controller
+        presenter.present(controller, animated: true)
     }
 
     /// Partage un fichier (export JSON) via la feuille de partage iOS.

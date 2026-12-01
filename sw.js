@@ -1,11 +1,11 @@
 // Service worker : met l'app en cache pour qu'elle s'ouvre hors-ligne
 // depuis l'écran d'accueil de l'iPhone.
-const CACHE = 'nocta-v3';
+const CACHE = 'nocta-v4';
 const SHELL = [
   './', 'index.html', 'manifest.json', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/thresholds.js', 'js/estimate.js', 'js/demo.js',
   'js/stats.js', 'js/storage.js', 'js/charts.js', 'js/native.js',
-  'js/views/onboarding.js', 'js/views/today.js', 'js/views/calendar.js',
+  'js/views/onboarding.js', 'js/views/today.js', 'js/views/filters.js', 'js/filters.js', 'js/views/calendar.js',
   'js/views/stats.js', 'js/views/widgets.js', 'js/views/settings.js', 'js/views/editor.js',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-512.png',
 ];

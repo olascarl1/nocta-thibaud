@@ -3,18 +3,20 @@
 import { load, save, defaultSettings } from './storage.js';
 import { generateDemo } from './demo.js';
 import { lastNightKey, esc } from './util.js';
-import { isNative, syncHealth } from './native.js';
+import { isNative, syncHealth, syncScreenTime, pushFilters } from './native.js';
 import * as onboarding from './views/onboarding.js';
 import * as today from './views/today.js';
+import * as filtersView from './views/filters.js';
 import * as calendar from './views/calendar.js';
 import * as statsView from './views/stats.js';
 import * as widgets from './views/widgets.js';
 import * as settingsView from './views/settings.js';
 import * as editor from './views/editor.js';
 
-const VIEWS = { today, calendar, stats: statsView, widgets, settings: settingsView };
+const VIEWS = { today, filters: filtersView, calendar, stats: statsView, widgets, settings: settingsView };
 const TABS = [
   { id: 'today', label: 'Nuit', icon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>' },
+  { id: 'filters', label: 'Filtres', icon: '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/>' },
   { id: 'calendar', label: 'Calendrier', icon: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>' },
   { id: 'stats', label: 'Stats', icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
   { id: 'widgets', label: 'Widgets', icon: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="17" height="7" rx="2"/>' },
@@ -26,8 +28,12 @@ const state = {
   settings: stored?.settings || defaultSettings(),
   nights: stored?.nights || {},
   events: stored?.events || {},
+  filters: stored?.filters || [],
+  breaks: stored?.breaks || [],   // pauses et exceptions prises sur les filtres
+  pauses: stored?.pauses || {},   // fin de pause par filtre (ms)
+  usage: stored?.usage || {},     // temps d'écran nocturne par nuit
   view: (location.hash.slice(1) in VIEWS) ? location.hash.slice(1) : 'today',
-  ui: { statsRange: 30, calMonth: lastNightKey().slice(0, 7), ob: { step: 0 }, modal: null },
+  ui: { statsRange: 30, calMonth: lastNightKey().slice(0, 7), ob: { step: 0 }, modal: null, filterDraft: null },
 };
 
 const app = document.getElementById('app');
@@ -36,6 +42,7 @@ const modalRoot = document.getElementById('modal-root');
 const ctx = {
   state,
   render,
+  renderModal: () => renderModal(),
   persist() { save(state); },
   go(view) { state.view = view; location.hash = view; render(); window.scrollTo(0, 0); },
   openEditor(key) { state.ui.modal = { type: 'editor', key }; renderModal(); },
@@ -47,9 +54,15 @@ const ctx = {
     return res;
   },
   loadDemo() {
-    const { nights, events } = generateDemo({ latencyMin: state.settings.latencyMin });
-    state.nights = nights;
-    state.events = events;
+    const demo = generateDemo({ latencyMin: state.settings.latencyMin, settings: state.settings });
+    state.nights = demo.nights;
+    state.events = demo.events;
+    state.usage = demo.usage;
+    state.breaks = demo.breaks;
+    state.pauses = {};
+    if (!state.filters.length) state.filters = demo.filters;
+    state.settings.trackingSince = demo.trackingSince;
+    state.settings.nightPicked = state.settings.nightPicked || { apps: 0, categories: 12, domains: 0 };
   },
 };
 
@@ -72,7 +85,7 @@ function render() {
 
 function renderModal() {
   const m = state.ui.modal;
-  modalRoot.innerHTML = m?.type === 'editor' ? editor.render(ctx, m.key) : '';
+  modalRoot.innerHTML = m?.type === 'editor' ? editor.render(ctx, m.key) : m?.type === 'filter' ? filtersView.renderEditor(ctx) : '';
   document.body.classList.toggle('modal-open', !!m);
 }
 
@@ -108,7 +121,7 @@ document.addEventListener('input', (e) => {
   if (fn) fn(el, ctx, e);
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && state.ui.modal) ctx.closeModal();
+  if (e.key === 'Escape' && state.ui.modal) { state.ui.filterDraft = null; ctx.closeModal(); }
 });
 window.addEventListener('hashchange', () => {
   const v = location.hash.slice(1);
@@ -139,8 +152,10 @@ document.addEventListener('scroll', () => { tipEl.hidden = true; }, { passive: t
 // Synchro silencieuse avec Santé (app iOS) : au lancement et au retour dans l'app
 let lastAutoSync = 0;
 function autoSync() {
-  if (!isNative || !state.settings.onboarded || state.settings.source !== 'health') return;
-  if (Date.now() - lastAutoSync < 10 * 60_000) return;
+  if (!isNative || !state.settings.onboarded) return;
+  // Temps d'écran : à chaque retour dans l'app (léger)
+  syncScreenTime(state).then(() => { save(state); render(); }).catch(() => {});
+  if (state.settings.source !== 'health' || Date.now() - lastAutoSync < 10 * 60_000) return;
   lastAutoSync = Date.now();
   ctx.syncHealth(14).catch(() => {});
 }
@@ -153,4 +168,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 render();
 renderModal();
 autoSync();
-if (isNative) save(state); // pousse le snapshot au widget dès l'ouverture
+if (isNative) {
+  save(state); // pousse le snapshot au widget dès l'ouverture
+  if (state.filters.length) pushFilters(state).catch(() => {}); // replanifie les filtres
+}
+// Le statut des filtres (actif, en pause…) change avec l'heure
+setInterval(() => { if (!state.ui.modal && (state.view === 'filters' || state.view === 'today')) render(); }, 60_000);

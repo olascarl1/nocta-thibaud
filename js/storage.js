@@ -20,6 +20,9 @@ export function defaultSettings() {
     latencyMin: 12,
     source: 'demo', // demo | manual | health
     lastSync: null,
+    screenTime: null,     // approved | denied | notDetermined (app iOS)
+    nightPicked: null,    // apps suivies la nuit (compteurs)
+    trackingSince: null,  // première nuit où le temps d'écran est mesuré
     onboarded: false,
   };
 }
@@ -29,14 +32,23 @@ export function load() {
     // Dans l'app iOS, une copie native est injectée si le stockage web a été vidé
     const raw = JSON.parse(localStorage.getItem(KEY)) || window.__noctaState || null;
     if (!raw) return null;
-    return { settings: { ...defaultSettings(), ...raw.settings }, nights: raw.nights || {}, events: raw.events || {} };
+    return {
+      settings: { ...defaultSettings(), ...raw.settings },
+      nights: raw.nights || {},
+      events: raw.events || {},
+      filters: raw.filters || [],
+      breaks: raw.breaks || [],
+      pauses: raw.pauses || {},
+      usage: raw.usage || {},
+    };
   } catch {
     return null;
   }
 }
 
 export function save(state) {
-  const full = JSON.stringify({ settings: state.settings, nights: state.nights, events: state.events });
+  const { settings, nights, events, filters, breaks, pauses, usage } = state;
+  const full = JSON.stringify({ settings, nights, events, filters, breaks, pauses, usage });
   const snap = JSON.stringify(widgetSnapshot(state));
   localStorage.setItem(KEY, full);
   localStorage.setItem(WIDGET_KEY, snap);

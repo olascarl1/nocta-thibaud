@@ -1,6 +1,7 @@
 import { LEVELS, PRESETS, rangeLabel, validCuts, streakThreshold } from '../thresholds.js';
 import { fmtDur, pad, esc, hhmmToMin, fmtClock, fmtNightLabel, dateKey } from '../util.js';
 import { isNative, call } from '../native.js';
+import { isLocked } from '../filters.js';
 import { reset } from '../storage.js';
 import { defaultSettings } from '../storage.js';
 
@@ -104,6 +105,13 @@ export function render(ctx) {
     </section>`;
 }
 
+/** Un filtre strict en cours empêche d'effacer les données (sinon ce serait un contournement) */
+function strictLocked(ctx) {
+  const f = (ctx.state.filters || []).find((x) => isLocked(ctx.state, x));
+  if (f) alert(`Impossible pendant le filtre strict « ${f.name} ». Réessaie après ${f.end}.`);
+  return !!f;
+}
+
 function changed(ctx) {
   ctx.persist();
   ctx.render();
@@ -150,6 +158,7 @@ export const actions = {
     changed(ctx);
   },
   'reload-demo': (el, ctx) => {
+    if (strictLocked(ctx)) return;
     if (!confirm('Remplacer les nuits actuelles par 12 semaines de données simulées ?')) return;
     ctx.loadDemo();
     changed(ctx);
@@ -175,8 +184,8 @@ export const actions = {
     }
   },
   export: (el, ctx) => {
-    const { settings, nights } = ctx.state;
-    const text = JSON.stringify({ app: 'nocta', version: 1, settings, nights }, null, 2);
+    const { settings, nights, filters, breaks, usage } = ctx.state;
+    const text = JSON.stringify({ app: 'nocta', version: 2, settings, nights, filters, breaks, usage }, null, 2);
     const name = `nocta-${new Date().toISOString().slice(0, 10)}.json`;
     if (isNative) {
       call('shareFile', { name, text }).catch((err) => alert(err.message));
@@ -197,6 +206,7 @@ export const actions = {
       if (data.app !== 'nocta' || typeof data.nights !== 'object') throw new Error();
       ctx.state.nights = data.nights;
       ctx.state.events = {};
+      for (const k of ['filters', 'breaks', 'usage']) if (data[k]) ctx.state[k] = data[k];
       if (data.settings) ctx.state.settings = { ...defaultSettings(), ...data.settings, onboarded: true };
       changed(ctx);
     } catch {
@@ -209,12 +219,18 @@ export const actions = {
     changed(ctx);
   },
   wipe: (el, ctx) => {
+    if (strictLocked(ctx)) return;
     if (!confirm('Effacer définitivement toutes les nuits et réglages de cet appareil ? Cette action est irréversible.')) return;
     reset();
     ctx.state.settings = defaultSettings();
     ctx.state.nights = {};
     ctx.state.events = {};
+    ctx.state.filters = [];
+    ctx.state.breaks = [];
+    ctx.state.pauses = {};
+    ctx.state.usage = {};
     ctx.state.ui.ob.step = 0;
+    if (isNative) call('saveFilters', { json: '[]', bed: '23:00', wake: '07:00' }).catch(() => {}); // lève tous les blocages
     ctx.render();
   },
 };
