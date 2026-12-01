@@ -40,23 +40,28 @@ export function cutsEditor(settings) {
         <span><i class="dot" style="background:${LEVELS[i + 1].color}"></i>${LEVELS[i + 1].name} à partir de</span>
         <input type="time" value="${durToTime(settings.cuts[i])}" step="300" data-change="set-cut" data-i="${i}" aria-label="Seuil ${LEVELS[i + 1].name}">
       </label>`).join('')}
-    <p class="hint">En dessous de ${fmtDur(settings.cuts[0])}, la nuit est <b style="color:${LEVELS[0].color}">rouge</b>.</p>
+    <p class="hint cuts-hint">${cutsHint(settings.cuts)}</p>
   </div>`;
 }
 
+const cutsHint = (cuts) => `En dessous de ${fmtDur(cuts[0])}, la nuit est <b style="color:${LEVELS[0].color}">rouge</b>.`;
+
+const streakOptions = (settings) => [2, 3, 4].map((lv) => `<option value="${lv}" ${settings.streakLevel === lv ? 'selected' : ''}>${LEVELS[lv].name}${lv < 4 ? ' ou mieux' : 'es'} (≥ ${fmtDur(settings.cuts[lv - 1])})</option>`).join('');
+
 export function rhythmFields(settings) {
   // niveau 2 = jaune, 3 = vert, 4 = bleu ; seuil = début du niveau
-  const opts = [2, 3, 4].map((lv) => `<option value="${lv}" ${settings.streakLevel === lv ? 'selected' : ''}>${LEVELS[lv].name}${lv < 4 ? ' ou mieux' : 'es'} (≥ ${fmtDur(settings.cuts[lv - 1])})</option>`);
   return `
     <label class="field row"><span>Heure de coucher visée</span>
       <input type="time" value="${settings.targetBed}" data-change="set-field" data-field="targetBed"></label>
     <label class="field row"><span>Heure de réveil visée</span>
       <input type="time" value="${settings.targetWake}" data-change="set-field" data-field="targetWake"></label>
     <label class="field row"><span>Une série compte les nuits</span>
-      <select data-change="set-field" data-field="streakLevel" data-type="num">${opts.join('')}</select></label>
-    <label class="field"><span>Délai d’endormissement après le dernier usage : <b>${settings.latencyMin} min</b></span>
+      <select class="streak-sel" data-change="set-field" data-field="streakLevel" data-type="num">${streakOptions(settings)}</select></label>
+    <label class="field"><span>Délai d’endormissement après le dernier usage : <b class="latency-v">${settings.latencyMin} min</b></span>
       <input type="range" min="0" max="40" step="1" value="${settings.latencyMin}" data-change="set-field" data-field="latencyMin" data-type="num"></label>`;
 }
+
+const streakHint = (settings) => `Série actuelle : nuits ≥ ${fmtDur(streakThreshold(settings))} d’affilée.`;
 
 export function render(ctx) {
   const { settings, nights } = ctx.state;
@@ -81,7 +86,7 @@ export function render(ctx) {
     <section class="card">
       <h2>Objectifs et séries</h2>
       ${rhythmFields(settings)}
-      <p class="hint">Série actuelle : nuits ≥ ${fmtDur(streakThreshold(settings))} d’affilée.</p>
+      <p class="hint streak-hint">${streakHint(settings)}</p>
     </section>
 
     <section class="card">
@@ -117,13 +122,33 @@ function changed(ctx) {
   ctx.render();
 }
 
+/** Enregistre puis met à jour sur place ce qui dépend du barème (réglages et introduction).
+ *  On ne redessine pas tout l'écran : cela fermerait le sélecteur d'heure en plein défilement
+ *  (valeur validée toute seule) et replierait « Ajuster les seuils ». */
+function saved(ctx) {
+  ctx.persist();
+  const s = ctx.state.settings;
+  const swap = (sel, html) => document.querySelectorAll(sel).forEach((e) => { e.outerHTML = html; });
+  swap('.scale', scalePreview(s.cuts));
+  swap('.presets', presetPicker(s));
+  document.querySelectorAll('.cuts-hint').forEach((e) => { e.innerHTML = cutsHint(s.cuts); });
+  document.querySelectorAll('.streak-sel').forEach((e) => { e.innerHTML = streakOptions(s); });
+  document.querySelectorAll('.streak-hint').forEach((e) => { e.textContent = streakHint(s); });
+  document.querySelectorAll('.latency-v').forEach((e) => { e.textContent = `${s.latencyMin} min`; });
+  document.querySelectorAll('input[data-change="set-cut"]').forEach((e) => {
+    if (e === document.activeElement) return;
+    e.value = durToTime(s.cuts[+e.dataset.i]);
+    e.setCustomValidity('');
+  });
+}
+
 export const actions = {
   'set-preset': (el, ctx) => {
     const s = ctx.state.settings;
     s.preset = el.dataset.id;
     const p = PRESETS.find((x) => x.id === el.dataset.id);
     if (p) s.cuts = [...p.cuts];
-    changed(ctx);
+    saved(ctx);
   },
   'set-cut': (el, ctx) => {
     const s = ctx.state.settings;
@@ -131,14 +156,15 @@ export const actions = {
     const next = [...s.cuts];
     next[+el.dataset.i] = hhmmToMin(el.value);
     if (!validCuts(next)) {
+      // Pas de bulle d'erreur : elle interromprait la sélection en cours sur iPhone
       el.setCustomValidity('Chaque seuil doit être supérieur au précédent');
-      el.reportValidity();
+      el.closest('.cuts')?.querySelector('.cuts-hint')?.replaceChildren('⚠︎ Chaque seuil doit être supérieur au précédent.');
       return;
     }
     el.setCustomValidity('');
     s.cuts = next;
     s.preset = PRESETS.find((p) => p.cuts.join() === next.join())?.id || 'custom';
-    changed(ctx);
+    saved(ctx);
   },
   'set-field': (el, ctx) => {
     const s = ctx.state.settings;
@@ -155,7 +181,7 @@ export const actions = {
     }
     if ((f === 'targetBed' || f === 'targetWake') && !v) return;
     s[f] = v;
-    changed(ctx);
+    saved(ctx);
   },
   'reload-demo': (el, ctx) => {
     if (strictLocked(ctx)) return;

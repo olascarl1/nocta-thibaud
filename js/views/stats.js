@@ -1,6 +1,7 @@
 import { LEVELS, levelIndex, streakThreshold } from '../thresholds.js';
 import { lastNightKey, fmtDur, fmtClock, fmtNightLabel, minToClock } from '../util.js';
 import { lastDays, summary, streaks, weeks, advice } from '../stats.js';
+import { widgetSection, widgetFirst } from './widgets.js';
 import { nightScore, sobrietySummary, sobrietyTips } from '../filters.js';
 import { durationChart, scheduleChart, weeklyChart, distribution } from '../charts.js';
 
@@ -31,8 +32,12 @@ export function render(ctx) {
 
   const seg = `<div class="segmented" role="tablist">${RANGES.map((r) => `<button role="tab" aria-selected="${r === days}" class="${r === days ? 'on' : ''}" data-action="stats-range" data-r="${r}">${r} j</button>`).join('')}</div>`;
 
+  const top = widgetFirst(ctx.state);
+  const promo = top ? widgetSection(ctx, { top: true }) : '';
+  const bottom = top ? '' : widgetSection(ctx, { top: false });
+
   if (!list.length) {
-    return `<header class="top"><h1>Statistiques</h1></header>${seg}<section class="card empty"><p class="sub">Pas encore de nuit sur cette période.</p></section>`;
+    return `<header class="top"><h1>Statistiques</h1></header>${promo}${seg}<section class="card empty"><p class="sub">Pas encore de nuit sur cette période.</p></section>${bottom}`;
   }
 
   const delta = (a, b, unit = '') => (b == null || Number.isNaN(b) ? '' : `${a - b >= 0 ? '+' : '−'}${Math.abs(Math.round(a - b))}${unit} vs période préc.`);
@@ -40,6 +45,7 @@ export function render(ctx) {
 
   return `
     <header class="top"><h1>Statistiques</h1></header>
+    ${promo}
     ${seg}
 
     <section class="card quality" style="--c:${qLv.color}">
@@ -103,7 +109,8 @@ export function render(ctx) {
           return `<tr><td>${fmtNightLabel(n.key)}</td><td class="num">${fmtClock(n.bed)}</td><td class="num">${fmtClock(n.wake)}</td><td class="num">${fmtDur(n.duration)}</td><td><i class="dot" style="background:${lv.color}"></i>${lv.name}</td></tr>`;
         }).join('')}</tbody>
       </table>
-    </details>`;
+    </details>
+    ${bottom}`;
 }
 
 function addDaysSafe(key, n) {

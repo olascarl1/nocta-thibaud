@@ -68,9 +68,25 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 replyHandler(nil, error.localizedDescription)
             }
 
+        case "widgetInfo":
+            // Widgets Nocta actuellement installés (écran d'accueil ou verrouillé)
+            WidgetCenter.shared.getCurrentConfigurations { result in
+                let families = ((try? result.get()) ?? [])
+                    .filter { $0.kind == NoctaShared.widgetKind }
+                    .map { String(describing: $0.family) }
+                DispatchQueue.main.async { replyHandler(families, nil) }
+            }
+
         // --- Temps d'écran : filtres de blocage ---------------------------------
         case "stStatus":
-            replyHandler(Self.statusString(AuthorizationCenter.shared.authorizationStatus), nil)
+            // Au lancement, iOS renvoie « notDetermined » le temps de charger le vrai statut :
+            // on patiente jusqu'à 2 s avant de répondre.
+            Task { @MainActor in
+                for _ in 0..<20 where AuthorizationCenter.shared.authorizationStatus == .notDetermined {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                }
+                replyHandler(Self.statusString(AuthorizationCenter.shared.authorizationStatus), nil)
+            }
 
         case "stAuthorize":
             Task { @MainActor in

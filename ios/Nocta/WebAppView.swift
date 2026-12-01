@@ -36,6 +36,10 @@ enum WebApp {
         webView.backgroundColor = .black
         webView.scrollView.backgroundColor = .black
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        // Échelle fixe à 1 : pas de zoom au lancement ni au toucher d'un champ
+        webView.scrollView.minimumZoomScale = 1
+        webView.scrollView.maximumZoomScale = 1
+        webView.scrollView.bouncesZoom = false
         #endif
         #if DEBUG
         if #available(iOS 16.4, macOS 13.3, *) { webView.isInspectable = true } // Safari > Développement

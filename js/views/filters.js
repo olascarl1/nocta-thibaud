@@ -128,19 +128,36 @@ export function render(ctx) {
 // ---------------------------------------------------------------------------
 // Éditeur (fenêtre du bas)
 
+const draftValid = (d) => windowLength(d) >= 15 && d.days.length > 0;
+
+function draftHint(d) {
+  const len = windowLength(d);
+  if (len < 15) return '⚠︎ La plage doit durer au moins 15 minutes.';
+  if (!d.days.length) return '⚠︎ Choisis au moins un jour.';
+  return `Plage de ${Math.floor(len / 60)}h${String(len % 60).padStart(2, '0')}.`;
+}
+
+/** Met à jour l'aide et le bouton sans redessiner la fenêtre :
+ *  un nouveau rendu détruirait le sélecteur d'heure pendant qu'on le fait défiler. */
+function refreshDraftStatus(d) {
+  const hint = document.getElementById('fd-error');
+  const save = document.getElementById('fd-save');
+  if (hint) hint.textContent = draftHint(d);
+  if (save) save.disabled = !draftValid(d);
+}
+
 export function renderEditor(ctx) {
   const d = ctx.state.ui.filterDraft;
   if (!d) return '';
   const isNew = !(ctx.state.filters || []).some((f) => f.id === d.id);
-  const len = windowLength(d);
   return `
     <div class="modal-backdrop" data-action="filter-close"></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fl-title">
       <div class="sheet-grip"></div>
       <h2 id="fl-title">${isNew ? 'Nouveau filtre' : 'Modifier le filtre'}</h2>
       <label class="field"><span>Nom</span><input type="text" value="${esc(d.name)}" maxlength="30" data-input="fd-field" data-field="name"></label>
-      <label class="field row"><span>Début</span><input type="time" value="${d.start}" data-change="fd-field" data-field="start"></label>
-      <label class="field row"><span>Fin</span><input type="time" value="${d.end}" data-change="fd-field" data-field="end"></label>
+      <label class="field row"><span>Début</span><input type="time" value="${d.start}" data-input="fd-field" data-change="fd-field" data-field="start"></label>
+      <label class="field row"><span>Fin</span><input type="time" value="${d.end}" data-input="fd-field" data-change="fd-field" data-field="end"></label>
       <div class="field"><span>Jours</span>
         <div class="chips">${DOW_LETTER.map((l, i) => `<button class="chip ${d.days.includes(i) ? 'on' : ''}" data-action="fd-day" data-i="${i}" aria-pressed="${d.days.includes(i)}">${l}</button>`).join('')}</div>
       </div>
@@ -154,11 +171,11 @@ export function renderEditor(ctx) {
       </div>
       ${d.mode === 'strict' ? `<label class="field row"><span>Exceptions par semaine</span>
         <select data-change="fd-field" data-field="exceptionsPerWeek" data-type="num">${[0, 1, 2, 3].map((n) => `<option value="${n}" ${d.exceptionsPerWeek === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
-      <p class="hint" id="fd-error">${len < 15 ? '⚠︎ La plage doit durer au moins 15 minutes.' : !d.days.length ? '⚠︎ Choisis au moins un jour.' : `Plage de ${Math.floor(len / 60)}h${String(len % 60).padStart(2, '0')}.`}</p>
+      <p class="hint" id="fd-error">${draftHint(d)}</p>
       <div class="btn-row">
         ${isNew ? '' : `<button class="btn danger" data-action="fd-delete">Supprimer</button>`}
         <button class="btn ghost" data-action="filter-close">Annuler</button>
-        <button class="btn primary" data-action="fd-save" ${len < 15 || !d.days.length ? 'disabled' : ''}>Enregistrer</button>
+        <button class="btn primary" id="fd-save" data-action="fd-save" ${draftValid(d) ? '' : 'disabled'}>Enregistrer</button>
       </div>
     </div>`;
 }
@@ -232,7 +249,7 @@ export const actions = {
     const v = el.dataset.type === 'num' ? Number(el.value) : el.value;
     if ((el.dataset.field === 'start' || el.dataset.field === 'end') && !v) return;
     d[el.dataset.field] = el.dataset.field === 'name' ? v.slice(0, 30) : v;
-    if (el.dataset.field !== 'name') ctx.renderModal();
+    refreshDraftStatus(d);
   },
   'fd-day': (el, ctx) => {
     const d = ctx.state.ui.filterDraft;
@@ -258,7 +275,7 @@ export const actions = {
   'fd-save': (el, ctx) => {
     const d = ctx.state.ui.filterDraft;
     if (!d.name.trim()) d.name = 'Filtre';
-    if (windowLength(d) < 15 || !d.days.length) return;
+    if (!draftValid(d)) return;
     const list = ctx.state.filters || [];
     const i = list.findIndex((f) => f.id === d.id);
     if (i >= 0 && isLocked(ctx.state, list[i])) { alert('Ce filtre strict est verrouillé jusqu’à la fin de sa plage.'); return; }

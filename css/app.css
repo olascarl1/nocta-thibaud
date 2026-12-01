@@ -21,6 +21,8 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
+/* Pas d'agrandissement automatique du texte (rotation, WebView) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
 body {
   font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -91,8 +93,9 @@ button:disabled { opacity: .3; cursor: default; }
 .field:last-child { border-bottom: 0; }
 .field.row { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
 .field b { color: var(--text); }
+/* 16 px minimum : en dessous, iOS zoome sur le champ et la page reste agrandie */
 input[type="text"], input[type="time"], input[type="date"], select {
-  font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-2);
+  font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line-2);
   border-radius: 12px; padding: 10px 12px; min-height: 44px; font-variant-numeric: tabular-nums;
 }
 .field.row input, .field.row select { max-width: 60%; }
@@ -330,7 +333,7 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 /* Barre d'onglets */
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 20;
-  width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(6, 1fr);
+  width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 8px 8px calc(var(--safe-b) + 8px); background: rgba(0, 0, 0, .72);
   backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-top: 1px solid var(--line);
@@ -400,3 +403,15 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 .score-line span { font-size: 13px; color: var(--text-2); }
 .tonight-filter { margin-top: 12px; width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); text-align: left; font-size: 13.5px; color: var(--text-2); }
 .tonight-filter b { color: var(--text); }
+
+/* ---------- Widgets dans Stats ---------- */
+.widget-promo { background: radial-gradient(110% 90% at 100% 0%, rgba(139, 92, 246, .22), transparent 60%), var(--surface); border-color: rgba(139, 92, 246, .35); }
+.wg-showcase { margin-top: 14px; border-radius: 20px; padding: 14px;
+  background: radial-gradient(80% 70% at 15% 10%, rgba(47, 107, 255, .5), transparent 60%),
+              radial-gradient(70% 70% at 90% 90%, rgba(139, 92, 246, .5), transparent 60%), #05050a; }
+.wg-showcase .home-grid { grid-template-columns: 1fr 1fr; }
+.widget-bottom .phone { margin-top: 14px; }
+.wg-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+.wg-lock-col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.wg-lock-col .lk-r { min-width: 0; width: 100%; }
+.widget-promo .btn-row .btn.primary { flex: 1.7; }

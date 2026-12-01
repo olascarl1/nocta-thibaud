@@ -21,8 +21,7 @@ Puis ouvrir http://localhost:5173. Sur iPhone (même Wi-Fi) : `http://<IP-du-Mac
 | **Onboarding** | Prénom, choix du barème (Méthode couleurs, Objectif 8 h, Petit dormeur, Sur mesure), horaires visés, seuil des séries, explication de la détection |
 | **Nuit** | Dernière nuit (durée, couleur, coucher, endormissement, réveil, fiabilité), frise des activations du téléphone, heure de coucher conseillée ce soir, 7 dernières nuits, série en cours, conseil du moment |
 | **Calendrier** | Mois en cases colorées (comme le suivi de ton ami), bilan du mois, couleur de chaque semaine |
-| **Stats** | Plages 7/30/90 j : score de qualité, % de nuits réussies, durée moyenne, coucher/réveil moyens et régularité, série et record, conseils de la semaine, courbes (durée, horaires, semaines, répartition), tableau des données |
-| **Widgets** | Aperçu des widgets écran d'accueil (petit, moyen) et écran verrouillé, alimentés par le snapshot JSON destiné à WidgetKit |
+| **Stats** | Carte « Ajouter un widget » en haut (après 3 « Plus tard », ou si un widget est déjà installé, elle passe en bas avec l'aperçu complet). Plages 7/30/90 j : score de qualité, % de nuits réussies, durée moyenne, coucher/réveil moyens et régularité, série et record, conseils de la semaine, courbes (durée, horaires, semaines, répartition), tableau des données |
 | **Réglages** | Barème, seuils au quart d'heure, objectifs, délai d'endormissement, export/import JSON, démo, remise à zéro |
 
 ### Barème par défaut (« Méthode couleurs »)
