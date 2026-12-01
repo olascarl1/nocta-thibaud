@@ -204,6 +204,21 @@ export function renderEditor(ctx) {
   const t = ruleType(d);
   const err = validate(d);
   const showApps = !(t === 'session' && d.allApps);
+  if (d.step === 'when') {
+    // Création, étape 1 : quand la règle s'applique ; le bouton ouvre ensuite le choix des apps
+    return `<div class="modal-backdrop" data-action="filter-close"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fl-title">
+        <div class="sheet-grip"></div>
+        <div class="sheet-title"><span class="type-badge">${typeIcon(t)}</span><h2 id="fl-title">${TYPES[t].label}</h2></div>
+        <p class="sub">${t === 'session' ? 'Durée de la session' : 'Quand la règle s’applique'}, puis ${showApps ? 'les apps concernées' : 'les derniers réglages'}.</p>
+        ${typeFields(d)}
+        ${err ? `<p class="hint warn">⚠︎ ${err}</p>` : ''}
+        <div class="btn-row">
+          <button class="btn ghost" data-action="filter-close">Annuler</button>
+          <button class="btn primary mint" data-action="fd-next" ${err ? 'disabled' : ''}>${showApps ? 'Choisir les apps' : 'Continuer'}</button>
+        </div>
+      </div>`;
+  }
   return `
     <div class="modal-backdrop" data-action="filter-close"></div>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fl-title">
@@ -276,7 +291,7 @@ export const actions = {
   'filter-new': (el, ctx) => openDraft(ctx, { id: newRule(ctx.state.settings).id, type: null }),
   'filter-template': (el, ctx) => {
     const tpl = templates(ctx.state.settings)[+el.dataset.i];
-    openDraft(ctx, newRule(ctx.state.settings, tpl.type, tpl));
+    openDraft(ctx, { ...newRule(ctx.state.settings, tpl.type, tpl), step: 'when' });
   },
   'filter-edit': (el, ctx) => {
     const f = byId(ctx, el.dataset.id);
@@ -321,8 +336,16 @@ export const actions = {
   // Éditeur
   'fd-type': (el, ctx) => {
     const d = draft(ctx);
-    Object.assign(d, newRule(ctx.state.settings, el.dataset.type), { id: d.id });
+    Object.assign(d, newRule(ctx.state.settings, el.dataset.type), { id: d.id, step: 'when' });
     ctx.renderModal();
+  },
+  // Étape 1 validée : formulaire complet, et le sélecteur d'apps s'ouvre aussitôt
+  'fd-next': async (el, ctx) => {
+    const d = draft(ctx);
+    if (validate(d)) return;
+    delete d.step;
+    ctx.renderModal();
+    if (!hasApps(d)) await actions['fd-pick'](null, ctx);
   },
   'fd-field': (el, ctx) => {
     const d = draft(ctx);
@@ -362,6 +385,7 @@ export const actions = {
   },
   'fd-save': (el, ctx) => {
     const d = draft(ctx);
+    delete d.step;
     if (!d.name.trim()) d.name = TYPES[ruleType(d)].label;
     if (validate(d)) return;
     const list = ctx.state.filters || [];

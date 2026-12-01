@@ -116,7 +116,7 @@ export function render(ctx) {
       <div class="kpi tint-violet"><span class="eyebrow">Notifs</span><b class="num">${per(u.notifications)}</b><span class="meta">${sub}</span></div>
     </div>
     ${ranking('Les plus chronophages', '⏳', u.apps, 'minutes', (a) => fmtMin(a.minutes), (a) => usageColor(a.minutes / days))}
-    ${ranking('Le plus de notifications', '🔔', u.apps, 'notifications', (a) => `${a.notifications}`, () => '#8B5CF6')}
+    ${ranking('Le plus de notifications', '🔔', u.apps, 'notifications', (a) => `${a.notifications}`, () => 'rgba(139, 92, 246, .4)')}
     ${ranking('Les plus ouvertes', '👆', u.apps, 'pickups', (a) => `${a.pickups}×`, () => '#2F6BFF')}
     <p class="hint pad">${isNative ? '' : 'Données de démonstration. Dans l’app iPhone, ces chiffres viennent de Temps d’écran et ne quittent jamais l’appareil.'}</p>`;
 }

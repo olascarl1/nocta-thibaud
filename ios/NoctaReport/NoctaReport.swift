@@ -177,7 +177,7 @@ struct DetailsView: View {
                 Ranking(title: "Les plus chronophages", icon: "hourglass", apps: data.apps, value: { $0.duration },
                         label: { formatDuration($0.duration) }, color: { Palette.forDuration($0.duration / Double(data.days)) })
                 Ranking(title: "Le plus de notifications", icon: "bell.badge", apps: data.apps, value: { Double($0.notifications) },
-                        label: { "\($0.notifications)" }, color: { _ in Palette.violet })
+                        label: { "\($0.notifications)" }, color: { _ in Palette.violet.opacity(0.4) }) // atténué : moins vif
                 Ranking(title: "Les plus ouvertes", icon: "hand.tap", apps: data.apps, value: { Double($0.pickups) },
                         label: { "\($0.pickups)×" }, color: { _ in Palette.blue })
                 Text("Données de Temps d’écran, lues sur ton iPhone. Elles ne quittent jamais l’appareil.")
