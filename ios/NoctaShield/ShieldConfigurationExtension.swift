@@ -28,7 +28,10 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         let what = appName ?? "Cette app"
         var detail = "\(what) est bloquée."
         var primary = "Fermer"
-        var secondary: String?
+        // Toujours proposé : ferme l'app bloquée et envoie une notification qui ouvre Nocta
+        // (iOS ne permet pas à l'écran de blocage d'ouvrir une app directement).
+        let secondary = "Ouvrir Nocta"
+        var canOpen = false
         switch f?.kind {
         case "limit":
             detail = "Limite de \(f?.limitMin ?? 0) min atteinte pour aujourd’hui. \(what) est bloquée jusqu’à minuit."
@@ -37,7 +40,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             if left > 0 {
                 detail = "\(left) ouverture\(left > 1 ? "s" : "") de \(FilterEngine.openMinutes) min restante\(left > 1 ? "s" : "") aujourd’hui."
                 primary = "Ouvrir \(what)"
-                secondary = "Fermer"
+                canOpen = true
             } else {
                 detail = "Plus d’ouvertures aujourd’hui. \(what) est bloquée jusqu’à minuit."
             }
@@ -48,9 +51,9 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         default:
             detail = "\(what) est bloquée\(f.map { " jusqu’à \($0.end)" } ?? "")."
         }
-        if f?.kind != "opens" || secondary == nil {
+        if !canOpen {
             detail += strict ? "\nMode strict : seules tes exceptions de la semaine peuvent la débloquer, depuis Nocta."
-                             : "\nOuvre Nocta pour te débloquer (ça comptera dans ta sobriété)."
+                             : "\nTu peux te débloquer depuis Nocta (ça comptera dans ta sobriété)."
         }
         return ShieldConfiguration(
             backgroundBlurStyle: .systemUltraThinMaterial,
@@ -61,7 +64,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             subtitle: ShieldConfiguration.Label(text: detail, color: .secondaryLabel),
             primaryButtonLabel: ShieldConfiguration.Label(text: primary, color: .white),
             primaryButtonBackgroundColor: Self.mint,
-            secondaryButtonLabel: secondary.map { ShieldConfiguration.Label(text: $0, color: .secondaryLabel) }
+            secondaryButtonLabel: ShieldConfiguration.Label(text: secondary, color: .secondaryLabel)
         )
     }
 }

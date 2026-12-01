@@ -11,6 +11,15 @@ import FamilyControls
 #endif
 
 enum WebApp {
+    /// Onglet à afficher (ex. « filters ») quand on ouvre Nocta depuis une notification
+    static var pendingView: String?
+    static let openViewNotification = Notification.Name("NoctaOpenView")
+    static func open(view: String) {
+        guard view.allSatisfy({ $0.isLetter }) else { return }
+        pendingView = view
+        NotificationCenter.default.post(name: openViewNotification, object: nil)
+    }
+
     static let scheme = "nocta"
     static let startURL = URL(string: "nocta://app/index.html")!
     static var root: URL { Bundle.main.resourceURL!.appendingPathComponent("web", isDirectory: true) }
@@ -113,6 +122,18 @@ final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
     override init() {
         super.init()
         bridge.coordinator = self
+        NotificationCenter.default.addObserver(self, selector: #selector(openRequestedView), name: WebApp.openViewNotification, object: nil)
+    }
+
+    /// Onglet demandé de l'extérieur (notification « Ouvrir Nocta »)
+    @objc func openRequestedView() {
+        guard let view = WebApp.pendingView, let webView, !webView.isLoading else { return } // sinon : à la fin du chargement
+        WebApp.pendingView = nil
+        webView.evaluateJavaScript("location.hash = '#\(view)'")
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        openRequestedView()
     }
 
     #if os(iOS)

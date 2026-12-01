@@ -5,6 +5,7 @@ import WebKit
 import HealthKit
 import WidgetKit
 import FamilyControls
+import UserNotifications
 
 final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     weak var coordinator: WebAppCoordinator?
@@ -113,6 +114,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 } catch {
                     // Refus ou annulation : on renvoie simplement le statut
                 }
+                if AuthorizationCenter.shared.authorizationStatus == .approved { await Self.askNotifications() }
                 replyHandler(Self.statusString(AuthorizationCenter.shared.authorizationStatus), nil)
             }
 
@@ -134,6 +136,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             do {
                 let previous = FilterStore.knownIds // avant reconcile(), qui met cette liste à jour
                 let list = try FilterStore.setFilters(Data(json.utf8))
+                if !list.isEmpty { Task { await Self.askNotifications() } }
                 if AuthorizationCenter.shared.authorizationStatus == .approved {
                     try FilterEngine.reschedule()
                     try FilterEngine.scheduleUsage(bed: body["bed"] as? String ?? "23:00", wake: body["wake"] as? String ?? "07:00")
@@ -194,6 +197,14 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
 }
 
 extension NativeBridge {
+    /// Notifications : utilisées par le bouton « Ouvrir Nocta » de l'écran de blocage.
+    /// iOS ne pose la question qu'une fois ; ensuite l'appel ne fait rien.
+    static func askNotifications() async {
+        let center = UNUserNotificationCenter.current()
+        guard await center.notificationSettings().authorizationStatus == .notDetermined else { return }
+        _ = try? await center.requestAuthorization(options: [.alert, .sound])
+    }
+
     static func statusString(_ s: AuthorizationStatus) -> String {
         switch s {
         case .approved: return "approved"
