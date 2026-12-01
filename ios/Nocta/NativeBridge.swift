@@ -68,6 +68,13 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 replyHandler(nil, error.localizedDescription)
             }
 
+        case "systemScheme":
+            replyHandler(coordinator?.systemScheme() ?? "dark", nil)
+
+        case "setTheme":
+            coordinator?.setTheme(body["theme"] as? String ?? "dark")
+            replyHandler(true, nil)
+
         case "widgetInfo":
             // Widgets Nocta actuellement installés (écran d'accueil ou verrouillé)
             WidgetCenter.shared.getCurrentConfigurations { result in
@@ -118,7 +125,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                 let list = try FilterStore.setFilters(Data(json.utf8))
                 if AuthorizationCenter.shared.authorizationStatus == .approved {
                     try FilterEngine.reschedule()
-                    try FilterEngine.scheduleNightUsage(bed: body["bed"] as? String ?? "23:00", wake: body["wake"] as? String ?? "07:00")
+                    try FilterEngine.scheduleUsage(bed: body["bed"] as? String ?? "23:00", wake: body["wake"] as? String ?? "07:00")
                 } else {
                     FilterEngine.reconcile()
                 }
@@ -141,6 +148,26 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
 
         case "usage":
             replyHandler(FilterStore.usage(), nil)
+
+        case "dayUsage":
+            replyHandler(FilterStore.dayUsage(), nil)
+
+        case "ruleStates":
+            replyHandler(FilterEngine.states(), nil)
+
+        case "startSession":
+            guard let id = body["id"] as? String else { return replyHandler(nil, "id manquant") }
+            do {
+                try FilterEngine.startSession(id, minutes: (body["minutes"] as? NSNumber)?.intValue ?? 25)
+                replyHandler(true, nil)
+            } catch {
+                replyHandler(nil, error.localizedDescription)
+            }
+
+        case "stopSession":
+            guard let id = body["id"] as? String else { return replyHandler(nil, "id manquant") }
+            FilterEngine.stopSession(id)
+            replyHandler(true, nil)
 
         case "pauses":
             var out: [String: Double] = [:]

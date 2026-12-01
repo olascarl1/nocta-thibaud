@@ -1,9 +1,9 @@
 // Génère des activations téléphone réalistes pour tester le moteur
 // (en attendant les vraies données Temps d'écran / Santé de l'app iOS).
 
-import { MIN, HOUR, rng, parseKey, addDays, dowMon, lastNightKey } from './util.js';
+import { MIN, HOUR, rng, parseKey, addDays, dowMon, lastNightKey, dateKey } from './util.js';
 import { estimateNight } from './estimate.js';
-import { newFilter, templates } from './filters.js';
+import { newRule, templates } from './filters.js';
 
 function eventsForNight(key, r) {
   const evening = parseKey(key).getTime();
@@ -57,19 +57,30 @@ function eventsForNight(key, r) {
 function demoSobriety(nights, settings, r) {
   const tpl = templates(settings);
   const filters = [
-    { ...newFilter(settings, tpl[0]), id: 'demo-reseaux', picked: { apps: 6, categories: 1, domains: 0 } },
-    { ...newFilter(settings, tpl[1]), id: 'demo-nuit', picked: { apps: 0, categories: 9, domains: 0 } },
+    { ...newRule(settings, 'schedule', tpl[0]), id: 'demo-reseaux', picked: { apps: 6, categories: 1, domains: 0 } },
+    { ...newRule(settings, 'limit', tpl[1]), id: 'demo-limite', picked: { apps: 4, categories: 0, domains: 0 } },
+    { ...newRule(settings, 'opens', tpl[2]), id: 'demo-ouvertures', picked: { apps: 2, categories: 0, domains: 0 } },
+    { ...newRule(settings, 'session', tpl[3]), id: 'demo-focus' },
   ];
   const usage = {};
+  const dayUsage = {};
   const breaks = [];
   for (const [key, n] of Object.entries(nights)) {
     // Temps d'écran autour du coucher : souvent court, parfois une longue soirée
     const minutes = Math.min(150, Math.round(r() < 0.25 ? r.exp(45) : r.exp(9)));
     usage[key] = { minutes, last: n.bed };
+    // Temps d'écran de la journée (date du lendemain de la nuit = journée vécue)
+    dayUsage[addDays(key, 1)] = Math.round(100 + r() * 170 + (r() < 0.15 ? 120 : 0));
     if (r() < 0.16) breaks.push({ t: n.bed - 25 * MIN, filterId: 'demo-reseaux', kind: 'pause', minutes: 15 });
-    if (r() < 0.05) breaks.push({ t: n.bed + 40 * MIN, filterId: 'demo-nuit', kind: 'exception', minutes: 15 });
+    if (r() < 0.05) breaks.push({ t: n.bed + 40 * MIN, filterId: 'demo-reseaux', kind: 'exception', minutes: 15 });
   }
-  return { filters, usage, breaks, trackingSince: Object.keys(nights).sort()[0] || null };
+  const today = dateKey(new Date());
+  delete dayUsage[today]; // journée en cours : pas encore terminée
+  const ruleState = {
+    'demo-limite': { day: today, usedMin: 32, limitReached: false },
+    'demo-ouvertures': { day: today, opens: 2 },
+  };
+  return { filters, usage, dayUsage, breaks, ruleState, trackingSince: Object.keys(nights).sort()[0] || null };
 }
 
 export function generateDemo({ days = 84, latencyMin = 12, seed = 7, settings } = {}) {
@@ -87,6 +98,6 @@ export function generateDemo({ days = 84, latencyMin = 12, seed = 7, settings } 
     nights[key] = n;
     if (i < 14) events[key] = ev; // on garde le détail des 14 dernières nuits
   }
-  const sob = settings ? demoSobriety(nights, settings, r) : { filters: [], usage: {}, breaks: [], trackingSince: null };
+  const sob = settings ? demoSobriety(nights, settings, r) : { filters: [], usage: {}, dayUsage: {}, breaks: [], ruleState: {}, trackingSince: null };
   return { nights, events, ...sob };
 }

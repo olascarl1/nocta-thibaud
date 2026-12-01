@@ -6,8 +6,7 @@ struct NoctaApp: App {
         WindowGroup {
             WebAppView()
                 .ignoresSafeArea()
-                .background(Color.black)
-                .preferredColorScheme(.dark)
+                .background(Color(uiColor: .systemBackground))
         }
     }
 }

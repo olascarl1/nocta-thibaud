@@ -11,5 +11,5 @@
   </defs>
   <rect width="512" height="512" rx="112" fill="#000"/>
   <circle cx="246" cy="266" r="150" fill="url(#g)" mask="url(#m)"/>
-  <circle cx="376" cy="372" r="22" fill="#8CE04A"/>
+  <circle cx="376" cy="372" r="22" fill="#00C7BE"/>
 </svg>

@@ -19,7 +19,6 @@ struct AppPickerSheet: View {
                 }
         }
         .tint(NoctaColor.blue)
-        .preferredColorScheme(.dark)
     }
 }
 #endif

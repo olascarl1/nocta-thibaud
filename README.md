@@ -67,23 +67,35 @@ Une app SwiftUI qui affiche cette même web app dans une WebView, avec en plus :
 
 Dans l'app, l'inscription propose **« Connecter Apple Santé »**. Ensuite, la synchro se fait toute seule à l'ouverture et au retour dans l'app. Les nuits corrigées à la main ne sont jamais écrasées. La web app est copiée dans l'app à chaque build : modifier `js/` ou `css/` suffit, sans rien dupliquer.
 
-### Filtres (blocage d'apps) et sobriété numérique
+### Filtres (contrôle du temps d'écran) et sobriété numérique
 
-Onglet **Filtres**, juste après Nuit :
+Onglet **Filtres** (en dégradé mint), juste après Nuit. Quatre types de règles :
 
-- **Filtres** : des apps choisies avec le sélecteur d'Apple, une plage horaire (elle peut passer minuit), des jours, et un mode.
-  - **Normal** : pause de 15 min possible. Elle est comptée comme écart.
-  - **Strict** : aucun déblocage, sauf 0 à 3 **exceptions par semaine**. Pendant la plage, le filtre ne peut être ni modifié, ni désactivé, ni supprimé, et les données ne peuvent pas être effacées.
-- **Sobriété numérique** (sur 100) pour chaque nuit, de 18:00 à 12:00. Elle combine le temps d'écran nocturne sur les apps suivies (les 10 premières minutes sont tolérées), les pauses (−10 points chacune) et les exceptions (−15 points chacune). Apple ne donne pas le nombre de pick-ups aux apps : il n'entre donc pas dans le calcul.
-- **Score de la nuit** = 70 % sommeil + 30 % sobriété. Il s'affiche sur la page Nuit et dans Stats. La couleur de la nuit reste basée sur la durée.
+| Règle | Fonctionnement |
+|---|---|
+| **Planning** | Apps bloquées sur une plage horaire (elle peut passer minuit), les jours choisis |
+| **Limite de temps** | X min par jour sur des apps ou catégories, puis blocage jusqu'à minuit (seuils toutes les 5 min) |
+| **Limite d'ouvertures** | X ouvertures par jour. Le bouton « Ouvrir » de l'écran de blocage débloque l'app 10 min |
+| **Session** | Minuteur de focus (5 à 180 min) qui bloque une sélection ou toutes les apps |
 
-Côté iOS, deux extensions s'en chargent :
+- **Normal** : on peut se débloquer (pause 15 min, +15 min, +1 ouverture, arrêt de session). Chaque déblocage compte comme un écart.
+- **Strict** : uniquement via les **exceptions** de la semaine (curseur de 0 à 5). La règle est verrouillée tant qu'elle agit, et les données ne peuvent pas être effacées.
+- **Sobriété numérique** (sur 100) pour chaque nuit : temps d'écran nocturne (les 10 premières minutes sont tolérées), −10 points par écart, −15 par exception. **Score de la nuit** = 70 % sommeil + 30 % sobriété.
+- **Séries en cours** (page Nuit) : nuits au-dessus du seuil de sommeil, et jours sous l'objectif de temps d'écran (réglable de 1 h à 6 h).
+- Un tap sur la carte Sobriété ouvre une **fiche détaillée** : les 7 dernières nuits, les moyennes, le calcul de la note et les règles.
+
+Côté iOS, quatre extensions :
 
 | Extension | Rôle |
 |---|---|
-| `NoctaMonitor` (DeviceActivityMonitor) | iOS la réveille au début et à la fin de chaque plage, même app fermée. Elle pose et lève les blocages, termine les pauses et mesure le temps d'écran nocturne (seuils toutes les 5 min). |
-| `NoctaShield` (ShieldConfiguration) | Écran affiché quand on ouvre une app bloquée : nom du filtre, heure de fin, mode. |
-| `ScreenTime/FilterEngine.swift` | Logique partagée : plages, jours, pauses, un `ManagedSettingsStore` par filtre. |
+| `NoctaMonitor` (DeviceActivityMonitor) | Pose et lève les blocages aux bonnes heures (même app fermée), compte les minutes des limites, termine pauses, ouvertures et sessions, mesure le temps d'écran de la nuit et de la journée |
+| `NoctaShield` (ShieldConfiguration) | Écran de blocage : nom de la règle, raison, heure de fin |
+| `NoctaShieldAction` (ShieldAction) | Bouton « Ouvrir » des limites d'ouvertures |
+| `ScreenTime/FilterEngine.swift` | Logique partagée : un `ManagedSettingsStore` par règle |
+
+### Apparence
+
+Réglages › Apparence : **Auto** (suit l'iPhone), **Jour** ou **Nuit**. Le choix fait est le réglage par défaut. Si le mode clair/sombre de l'iPhone change (Centre de contrôle, réglage automatique), Nocta suit ce changement jusqu'au prochain choix fait dans Réglages. Couleurs : noir ou blanc, bleu électrique, violet et **vert mint** (systemMint d'Apple).
 
 > **App Store** : Family Controls fonctionne en développement avec ton compte. Pour TestFlight et l'App Store, il faut demander à Apple l'autorisation « Family Controls (Distribution) » pour l'app **et** pour les deux extensions (`.monitor`, `.shield`), sur developer.apple.com/contact/request/family-controls-distribution.
 

@@ -102,7 +102,7 @@ struct SmallView: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(lv.color)
                 HStack(spacing: 3) {
-                    Image(systemName: "flame.fill").foregroundStyle(NoctaColor.apple)
+                    Image(systemName: "flame.fill").foregroundStyle(NoctaColor.mint)
                     Text("\(snap.streak) nuit\(snap.streak > 1 ? "s" : "")")
                 }
                 .font(.system(size: 12))

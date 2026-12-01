@@ -72,7 +72,7 @@ struct Level {
         Level(id: "red", name: "Rouge", label: "Insuffisante", color: Color(hex: 0xFF4D5E)),
         Level(id: "orange", name: "Orange", label: "Courte", color: Color(hex: 0xFF9F43)),
         Level(id: "yellow", name: "Jaune", label: "Moyenne", color: Color(hex: 0xFFD84D)),
-        Level(id: "green", name: "Vert", label: "Bonne", color: Color(hex: 0x8CE04A)),
+        Level(id: "green", name: "Vert", label: "Bonne", color: Color(hex: 0x00C7BE)),
         Level(id: "blue", name: "Bleu", label: "Excellente", color: Color(hex: 0x2F6BFF)),
     ]
 
@@ -88,7 +88,7 @@ struct Level {
 enum NoctaColor {
     static let blue = Color(hex: 0x2F6BFF)
     static let violet = Color(hex: 0x8B5CF6)
-    static let apple = Color(hex: 0x8CE04A)
+    static let mint = Color(hex: 0x00C7BE)
     static let surface = Color(hex: 0x0B0B12)
 }
 

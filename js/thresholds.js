@@ -5,7 +5,7 @@ export const LEVELS = [
   { id: 'red', name: 'Rouge', adj: 'rouge', label: 'Insuffisante', color: '#FF4D5E', score: 0 },
   { id: 'orange', name: 'Orange', adj: 'orange', label: 'Courte', color: '#FF9F43', score: 25 },
   { id: 'yellow', name: 'Jaune', adj: 'jaune', label: 'Moyenne', color: '#FFD84D', score: 50 },
-  { id: 'green', name: 'Vert', adj: 'verte', label: 'Bonne', color: '#8CE04A', score: 75 },
+  { id: 'green', name: 'Vert', adj: 'verte', label: 'Bonne', color: '#00C7BE', score: 75 },
   { id: 'blue', name: 'Bleu', adj: 'bleue', label: 'Excellente', color: '#2F6BFF', score: 100 },
 ];
 

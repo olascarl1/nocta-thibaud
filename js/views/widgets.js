@@ -70,7 +70,7 @@ function showcase(w, { full = false } = {}) {
         <div class="lock-row">${lockCircle(w)}${lockRect(w)}</div>
         <div class="home-grid">
           ${small(w)}
-          <div class="apps">${['#2F6BFF', '#8B5CF6', '#1c1c24', '#8CE04A'].map((c) => `<i style="background:${c}"></i>`).join('')}</div>
+          <div class="apps">${['#2F6BFF', '#8B5CF6', '#1c1c24', '#00C7BE'].map((c) => `<i style="background:${c}"></i>`).join('')}</div>
           ${medium(w)}
         </div>
       </div>
@@ -93,7 +93,7 @@ export function widgetSection(ctx, { top }) {
     </section>`;
   }
   return `<section class="card widget-bottom">
-    <div class="card-head"><h2>Widgets</h2>${settings.widgetInstalled ? '<span class="pill sm" style="--c:#8CE04A">Installé</span>' : ''}</div>
+    <div class="card-head"><h2>Widgets</h2>${settings.widgetInstalled ? '<span class="pill sm" style="--c:#00C7BE">Installé</span>' : ''}</div>
     <p class="sub">${settings.widgetInstalled ? 'Ton widget Nocta est en place. Il se met à jour à chaque nuit synchronisée.' : 'Écran d’accueil et écran verrouillé, avec tes vraies données.'}</p>
     ${showcase(w, { full: true })}
     <div class="btn-col"><button class="btn" data-action="widget-add">${settings.widgetInstalled ? 'Ajouter un autre widget' : 'Ajouter un widget'}</button></div>
@@ -102,7 +102,7 @@ export function widgetSection(ctx, { top }) {
 
 /** Mini écran d'iPhone qui rejoue les 4 gestes en boucle (12 s, 3 s par scène). */
 function guideAnimation(w) {
-  const icons = ['#2F6BFF', '#8B5CF6', '#FF9F43', '#8CE04A', '#FF4D5E', '#FFD84D', '#1c1c24', '#5AC8FA', '#2F6BFF', '#8B5CF6', '#8CE04A', '#3a3a48'];
+  const icons = ['#2F6BFF', '#8B5CF6', '#FF9F43', '#00C7BE', '#FF4D5E', '#FFD84D', '#1c1c24', '#5AC8FA', '#2F6BFF', '#8B5CF6', '#00C7BE', '#3a3a48'];
   const grid = `<div class="gd-grid">${icons.map((c) => `<i style="background:${c}"></i>`).join('')}</div>`;
   const finger = (cls) => `<span class="gd-finger ${cls}"><span class="gd-ripple"></span></span>`;
   const lv = w.last ? Object.fromEntries(LEVELS.map((l) => [l.id, l]))[w.last.level] : LEVELS[4];
@@ -170,7 +170,7 @@ export function renderGuide(ctx) {
         <ol class="how">
           <li><span class="how-ic" style="--c:#2F6BFF">1</span><div><b>Écran d’accueil</b><span>Appui long sur un espace vide, jusqu’à ce que les icônes bougent.</span></div></li>
           <li><span class="how-ic" style="--c:#8B5CF6">2</span><div><b>« Modifier » › « Ajouter un widget »</b><span>En haut à gauche de l’écran.</span></div></li>
-          <li><span class="how-ic" style="--c:#8CE04A">3</span><div><b>Cherche « Nocta »</b><span>Choisis la taille petite ou moyenne, puis « Ajouter le widget ».</span></div></li>
+          <li><span class="how-ic" style="--c:#00C7BE">3</span><div><b>Cherche « Nocta »</b><span>Choisis la taille petite ou moyenne, puis « Ajouter le widget ».</span></div></li>
           <li><span class="how-ic" style="--c:#FFD84D">4</span><div><b>Écran verrouillé (optionnel)</b><span>Appui long sur l’écran verrouillé › Personnaliser › zone des widgets › Nocta.</span></div></li>
         </ol>
       </details>

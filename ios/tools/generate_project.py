@@ -22,9 +22,11 @@ EXTS = [
          info='Config/NoctaMonitor-Info.plist', ent='Config/NoctaMonitor.entitlements', bundle='$(NOCTA_BUNDLE_ID).monitor'),
     dict(name='NoctaShieldExtension', product='NoctaShieldExtension.appex', kind='ext', groups=['NoctaShield', 'ScreenTime'],
          info='Config/NoctaShield-Info.plist', ent='Config/NoctaShield.entitlements', bundle='$(NOCTA_BUNDLE_ID).shield'),
+    dict(name='NoctaShieldActionExtension', product='NoctaShieldActionExtension.appex', kind='ext', groups=['NoctaShieldAction', 'ScreenTime'],
+         info='Config/NoctaShieldAction-Info.plist', ent='Config/NoctaShieldAction.entitlements', bundle='$(NOCTA_BUNDLE_ID).shieldaction'),
 ]
 TARGETS = [APP] + EXTS
-GROUPS = ['Nocta', 'NoctaWidget', 'NoctaMonitor', 'NoctaShield', 'Shared', 'ScreenTime']
+GROUPS = ['Nocta', 'NoctaWidget', 'NoctaMonitor', 'NoctaShield', 'NoctaShieldAction', 'Shared', 'ScreenTime']
 
 SCRIPT = r'''set -e
 # Copie la web app (dossier parent) dans le bundle, sous web/
@@ -73,9 +75,7 @@ def target_settings(t):
             'INFOPLIST_KEY_NSHealthShareUsageDescription': '"Nocta lit tes données de sommeil (heure de coucher, d’endormissement et de réveil) pour colorer tes nuits et calculer tes statistiques. Elles restent sur ton iPhone."',
             'INFOPLIST_KEY_UIApplicationSceneManifest_Generation': 'YES',
             'INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents': 'YES',
-            'INFOPLIST_KEY_UIStatusBarStyle': 'UIStatusBarStyleLightContent',
             'INFOPLIST_KEY_UISupportedInterfaceOrientations': 'UIInterfaceOrientationPortrait',
-            'INFOPLIST_KEY_UIUserInterfaceStyle': 'Dark',
             'LD_RUNPATH_SEARCH_PATHS': lst(['"$(inherited)"', '"@executable_path/Frameworks"']),
         })
     else:

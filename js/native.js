@@ -34,9 +34,11 @@ export async function syncHealth(state, days = 30) {
 
 /** Envoie les filtres à iOS : planification DeviceActivity + blocage immédiat si besoin */
 export function pushFilters(state) {
-  const filters = (state.filters || []).map(({ id, name, start, end, days, mode, exceptionsPerWeek, enabled }) => (
-    { id, name, start, end, days, mode, exceptionsPerWeek, enabled }
-  ));
+  const filters = (state.filters || []).map(({ id, type, name, start, end, days, mode, exceptionsPerWeek, enabled, limitMin, maxOpens, durationMin, allApps }) => ({
+    id, type: type || 'schedule', name, start: start || '00:00', end: end || '00:00', days: days || [0, 1, 2, 3, 4, 5, 6],
+    mode, exceptionsPerWeek: exceptionsPerWeek ?? 0, enabled, limitMin: limitMin || 0, maxOpens: maxOpens || 0,
+    durationMin: durationMin || 0, allApps: !!allApps,
+  }));
   return call('saveFilters', { json: JSON.stringify(filters), bed: state.settings.targetBed, wake: state.settings.targetWake });
 }
 
@@ -46,6 +48,11 @@ export async function syncScreenTime(state) {
   if (state.settings.screenTime !== 'approved') return;
   const usage = (await call('usage')) || {};
   state.usage = { ...(state.usage || {}), ...usage };
+  // Temps d'écran de la journée (pour la série « jours sous X h »)
+  const dayUsage = (await call('dayUsage')) || {};
+  state.dayUsage = { ...(state.dayUsage || {}), ...dayUsage };
+  // État du jour de chaque règle : minutes utilisées, ouvertures, session en cours…
+  state.ruleState = (await call('ruleStates')) || state.ruleState || {};
   // Pauses en cours connues d'iOS (au cas où l'app a été fermée)
   const pauses = (await call('pauses')) || {};
   state.pauses = { ...(state.pauses || {}), ...pauses };

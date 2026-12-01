@@ -8,7 +8,6 @@ import {
 } from './util.js';
 
 const tip = (lines) => `data-tip="${esc(lines.join('\n'))}"`;
-const SURFACE = '#0B0B12';
 
 function nightTip(n, cuts) {
   const lv = LEVELS[levelIndex(n.duration, cuts)];
@@ -127,14 +126,14 @@ export function durationChart(nights, settings, days, endKey) {
     if (v == null) return;
     path += `${vals[i - 1] != null && i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
   });
-  svg += `<path d="${path}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-linejoin="round"/>`;
+  svg += `<path d="${path}" fill="none" style="stroke:var(--chart-line)" stroke-width="1.5" stroke-linejoin="round"/>`;
   // Points + zones de survol
   const r = groups.length > 40 ? 2.5 : 4;
   groups.forEach((g, i) => {
     const v = vals[i];
     if (v != null) {
       const c = LEVELS[levelIndex(v, cuts)].color;
-      svg += `<circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${c}" stroke="${SURFACE}" stroke-width="2"/>`;
+      svg += `<circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${c}" style="stroke:var(--surface)" stroke-width="2"/>`;
     }
     svg += `<rect x="${x(i) - step / 2}" y="${T}" width="${step}" height="${H - T - B}" fill="transparent" class="hit" ${groupTip(g, unit, cuts)}/>`;
   });
@@ -180,7 +179,7 @@ export function scheduleChart(nights, settings, days, endKey) {
     svg += `<rect x="${x(i) - bw / 2}" y="${s}" width="${bw}" height="${Math.max(2, b - s)}" rx="${Math.min(4, bw / 2)}" fill="${c}"/>`;
     for (const w of n.interruptions) {
       const wy = y(nightMinutes(n.key, w.t));
-      svg += `<line x1="${x(i) - bw / 2}" x2="${x(i) + bw / 2}" y1="${wy}" y2="${wy}" stroke="${SURFACE}" stroke-width="2"/>`;
+      svg += `<line x1="${x(i) - bw / 2}" x2="${x(i) + bw / 2}" y1="${wy}" y2="${wy}" style="stroke:var(--surface)" stroke-width="2"/>`;
     }
   });
   // Objectifs
@@ -268,11 +267,11 @@ export function nightTimeline(night, events) {
   for (const e of events || []) {
     if (e.t < t0 || e.t > t1) continue;
     const inNight = e.t > night.bed && e.t < night.wake;
-    svg += `<line x1="${x(e.t)}" x2="${x(e.t)}" y1="${inNight ? 22 : 12}" y2="${inNight ? 64 : 24}" stroke="${inNight ? '#8CE04A' : 'rgba(255,255,255,.55)'}" stroke-width="${inNight ? 2 : 1}"/>`;
-    if (inNight) svg += `<circle cx="${x(e.t)}" cy="20" r="3" fill="#8CE04A" ${tip(['Coup d’œil nocturne', `${fmtClock(e.t)} · ${Math.round(e.dur)} s`])} class="hit"/>`;
+    svg += `<line x1="${x(e.t)}" x2="${x(e.t)}" y1="${inNight ? 22 : 12}" y2="${inNight ? 64 : 24}" style="stroke:${inNight ? '#00C7BE' : 'var(--tick)'}" stroke-width="${inNight ? 2 : 1}"/>`;
+    if (inNight) svg += `<circle cx="${x(e.t)}" cy="20" r="3" fill="#00C7BE" ${tip(['Coup d’œil nocturne', `${fmtClock(e.t)} · ${Math.round(e.dur)} s`])} class="hit"/>`;
   }
   if (!events) {
-    for (const w of night.interruptions || []) svg += `<line x1="${x(w.t)}" x2="${x(w.t)}" y1="22" y2="64" stroke="#8CE04A" stroke-width="2"/>`;
+    for (const w of night.interruptions || []) svg += `<line x1="${x(w.t)}" x2="${x(w.t)}" y1="22" y2="64" stroke="#00C7BE" stroke-width="2"/>`;
   }
   // axe
   for (let t = t0; t <= t1; t += 2 * HOUR) {
@@ -288,7 +287,7 @@ export function ring(value, max, color, size = 132) {
   const c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(1, value / max));
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="ring">
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="10" fill="none"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" style="stroke:var(--track)" stroke-width="10" fill="none"/>
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${color}" stroke-width="10" fill="none" stroke-linecap="round"
       stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
   </svg>`;

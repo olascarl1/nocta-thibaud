@@ -23,9 +23,13 @@ export function defaultSettings() {
     screenTime: null,     // approved | denied | notDetermined (app iOS)
     nightPicked: null,    // apps suivies la nuit (compteurs)
     trackingSince: null,  // première nuit où le temps d'écran est mesuré
+    screenGoalMin: 180,   // objectif de temps d'écran quotidien (série « jours sous X h »)
     widgetDismissals: 0,  // « Plus tard » sur la proposition de widget (3 → carte en bas de Stats)
     widgetInstalled: false,
     widgetCount: 0,       // nombre de widgets Nocta installés (iOS)
+    theme: 'auto',        // auto | light | dark — réglage par défaut de l'apparence
+    themeOverride: null,  // mode imposé par un changement d'apparence de l'iPhone
+    lastSystemScheme: null,
     onboarded: false,
   };
 }
@@ -43,6 +47,8 @@ export function load() {
       breaks: raw.breaks || [],
       pauses: raw.pauses || {},
       usage: raw.usage || {},
+      dayUsage: raw.dayUsage || {},
+      ruleState: raw.ruleState || {},
     };
   } catch {
     return null;
@@ -50,8 +56,8 @@ export function load() {
 }
 
 export function save(state) {
-  const { settings, nights, events, filters, breaks, pauses, usage } = state;
-  const full = JSON.stringify({ settings, nights, events, filters, breaks, pauses, usage });
+  const { settings, nights, events, filters, breaks, pauses, usage, dayUsage, ruleState } = state;
+  const full = JSON.stringify({ settings, nights, events, filters, breaks, pauses, usage, dayUsage, ruleState });
   const snap = JSON.stringify(widgetSnapshot(state));
   localStorage.setItem(KEY, full);
   localStorage.setItem(WIDGET_KEY, snap);

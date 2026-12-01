@@ -2,6 +2,7 @@ import { LEVELS, PRESETS, rangeLabel, validCuts, streakThreshold } from '../thre
 import { fmtDur, pad, esc, hhmmToMin, fmtClock, fmtNightLabel, dateKey } from '../util.js';
 import { isNative, call } from '../native.js';
 import { isLocked } from '../filters.js';
+import { chooseTheme, effectiveTheme, getSystemScheme } from '../theme.js';
 import { reset } from '../storage.js';
 import { defaultSettings } from '../storage.js';
 
@@ -57,6 +58,8 @@ export function rhythmFields(settings) {
       <input type="time" value="${settings.targetWake}" data-change="set-field" data-field="targetWake"></label>
     <label class="field row"><span>Une série compte les nuits</span>
       <select class="streak-sel" data-change="set-field" data-field="streakLevel" data-type="num">${streakOptions(settings)}</select></label>
+    <label class="field row"><span>Objectif de temps d’écran par jour</span>
+      <select data-change="set-field" data-field="screenGoalMin" data-type="num">${[60, 90, 120, 150, 180, 240, 300, 360].map((m) => `<option value="${m}" ${settings.screenGoalMin === m ? 'selected' : ''}>${m % 60 ? `${Math.floor(m / 60)}h30` : `${m / 60} h`}</option>`).join('')}</select></label>
     <label class="field"><span>Délai d’endormissement après le dernier usage : <b class="latency-v">${settings.latencyMin} min</b></span>
       <input type="range" min="0" max="40" step="1" value="${settings.latencyMin}" data-change="set-field" data-field="latencyMin" data-type="num"></label>`;
 }
@@ -68,6 +71,16 @@ export function render(ctx) {
   const n = Object.keys(nights).length;
   return `
     <header class="top"><h1>Réglages</h1></header>
+
+    <section class="card">
+      <h2>Apparence</h2>
+      <div class="segmented three">${[['auto', 'Auto'], ['light', 'Jour'], ['dark', 'Nuit']].map(([v, l]) => `
+        <button class="${settings.theme === v ? 'on' : ''}" data-action="set-theme" data-theme="${v}" aria-pressed="${settings.theme === v}">${l}</button>`).join('')}</div>
+      <p class="hint">${settings.theme === 'auto'
+        ? `Nocta suit le mode de l’iPhone (actuellement ${getSystemScheme() === 'light' ? 'clair' : 'sombre'}).`
+        : `Ton choix est le réglage par défaut. Si tu changes le mode clair/sombre de l’iPhone (Centre de contrôle › luminosité), Nocta le suit.`}
+        ${settings.themeOverride ? `<br><b>Actuellement : mode ${effectiveTheme(settings) === 'light' ? 'jour' : 'nuit'}, suivi de l’iPhone.</b>` : ''}</p>
+    </section>
 
     <section class="card">
       <h2>Profil</h2>
@@ -143,6 +156,7 @@ function saved(ctx) {
 }
 
 export const actions = {
+  'set-theme': (el, ctx) => { chooseTheme(ctx.state.settings, el.dataset.theme); changed(ctx); },
   'set-preset': (el, ctx) => {
     const s = ctx.state.settings;
     s.preset = el.dataset.id;
@@ -255,6 +269,8 @@ export const actions = {
     ctx.state.breaks = [];
     ctx.state.pauses = {};
     ctx.state.usage = {};
+    ctx.state.dayUsage = {};
+    ctx.state.ruleState = {};
     ctx.state.ui.ob.step = 0;
     if (isNative) call('saveFilters', { json: '[]', bed: '23:00', wake: '07:00' }).catch(() => {}); // lève tous les blocages
     ctx.render();

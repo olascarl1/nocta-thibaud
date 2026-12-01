@@ -7,7 +7,7 @@ const STEPS = 4;
 const logo = `<svg viewBox="0 0 512 512" class="logo" aria-hidden="true">
   <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6BFF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
   <mask id="lm"><rect width="512" height="512" fill="#fff"/><circle cx="318" cy="208" r="132" fill="#000"/></mask></defs>
-  <circle cx="246" cy="266" r="150" fill="url(#lg)" mask="url(#lm)"/><circle cx="376" cy="372" r="22" fill="#8CE04A"/></svg>`;
+  <circle cx="246" cy="266" r="150" fill="url(#lg)" mask="url(#lm)"/><circle cx="376" cy="372" r="22" fill="#00C7BE"/></svg>`;
 
 function step0(s) {
   return `
@@ -42,7 +42,7 @@ function step3() {
     <ol class="how">
       <li><span class="how-ic" style="--c:#2F6BFF">1</span><div><b>Dernière utilisation du soir</b><span>= heure de coucher, + ton délai d’endormissement</span></div></li>
       <li><span class="how-ic" style="--c:#8B5CF6">2</span><div><b>Coups d’œil la nuit</b><span>Un pick-up bref après une notification est un micro-réveil, pas un lever</span></div></li>
-      <li><span class="how-ic" style="--c:#8CE04A">3</span><div><b>Première vraie session du matin</b><span>= heure de réveil</span></div></li>
+      <li><span class="how-ic" style="--c:#00C7BE">3</span><div><b>Première vraie session du matin</b><span>= heure de réveil</span></div></li>
     </ol>
     ${isNative ? `
     <p class="hint">Nocta lit tes nuits dans Apple Santé : programme Sommeil de l’iPhone (« Au lit ») ou phases de sommeil de l’Apple Watch. Rien ne quitte ton téléphone.</p>

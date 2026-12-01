@@ -4,6 +4,7 @@ import { load, save, defaultSettings } from './storage.js';
 import { generateDemo } from './demo.js';
 import { lastNightKey, esc } from './util.js';
 import { isNative, call, syncHealth, syncScreenTime, pushFilters } from './native.js';
+import { applyTheme, initTheme } from './theme.js';
 import * as onboarding from './views/onboarding.js';
 import * as today from './views/today.js';
 import * as filtersView from './views/filters.js';
@@ -12,6 +13,7 @@ import * as statsView from './views/stats.js';
 import * as widgets from './views/widgets.js';
 import * as settingsView from './views/settings.js';
 import * as editor from './views/editor.js';
+import './sheet-swipe.js'; // fermer les fenêtres du bas en les faisant glisser
 
 const VIEWS = { today, filters: filtersView, calendar, stats: statsView, settings: settingsView };
 // Anciens liens #widgets → Stats (les widgets y sont présentés)
@@ -34,6 +36,8 @@ const state = {
   breaks: stored?.breaks || [],   // pauses et exceptions prises sur les filtres
   pauses: stored?.pauses || {},   // fin de pause par filtre (ms)
   usage: stored?.usage || {},     // temps d'écran nocturne par nuit
+  dayUsage: stored?.dayUsage || {}, // temps d'écran par jour (date → minutes)
+  ruleState: stored?.ruleState || {}, // état du jour des règles (minutes, ouvertures, session)
   view: viewFromHash() || 'today',
   ui: { statsRange: 30, calMonth: lastNightKey().slice(0, 7), ob: { step: 0 }, modal: null, filterDraft: null },
 };
@@ -89,6 +93,8 @@ const ctx = {
     state.nights = demo.nights;
     state.events = demo.events;
     state.usage = demo.usage;
+    state.dayUsage = demo.dayUsage;
+    state.ruleState = demo.ruleState;
     state.breaks = demo.breaks;
     state.pauses = {};
     if (!state.filters.length) state.filters = demo.filters;
@@ -114,12 +120,37 @@ function render() {
     </nav>`;
 }
 
+function modalHtml(m) {
+  if (m?.type === 'editor') return editor.render(ctx, m.key);
+  if (m?.type === 'filter') return filtersView.renderEditor(ctx);
+  if (m?.type === 'widget-guide') return widgets.renderGuide(ctx);
+  if (m?.type === 'sobriety') return today.renderSobrietySheet(ctx);
+  return '';
+}
+
+let shownModal = null;
 function renderModal() {
   const m = state.ui.modal;
-  modalRoot.innerHTML = m?.type === 'editor' ? editor.render(ctx, m.key)
-    : m?.type === 'filter' ? filtersView.renderEditor(ctx)
-    : m?.type === 'widget-guide' ? widgets.renderGuide(ctx)
-    : '';
+  const html = modalHtml(m);
+  const sheet = modalRoot.querySelector('.sheet');
+  // Même fenêtre déjà ouverte : on remplace seulement son contenu (pas d'animation
+  // rejouée, défilement et focus conservés) — sinon l'écran « saute » à chaque tap.
+  if (m && sheet && shownModal === m) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    const next = tpl.content.querySelector('.sheet');
+    if (next) {
+      const scroll = sheet.scrollTop;
+      const focused = document.activeElement?.closest('.sheet') ? document.activeElement.dataset.field : null;
+      sheet.className = next.className;
+      sheet.innerHTML = next.innerHTML;
+      sheet.scrollTop = scroll;
+      if (focused) sheet.querySelector(`[data-field="${focused}"]`)?.focus();
+      return;
+    }
+  }
+  shownModal = m;
+  modalRoot.innerHTML = html;
   document.body.classList.toggle('modal-open', !!m);
 }
 
@@ -219,6 +250,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
+applyTheme(state.settings); // tout de suite, pour éviter un flash de la mauvaise couleur
+initTheme(state, () => save(state));
 render();
 renderModal();
 autoSync();

@@ -3,7 +3,7 @@ import { lastNightKey, addDays, fmtClock, fmtDur, fmtGap, fmtNightLabel, esc, DO
 import { streaks, summary, lastDays, advice, bedtimeFor } from '../stats.js';
 import { nightTimeline, ring } from '../charts.js';
 import { isNative } from '../native.js';
-import { nightScore, tonightFilter, MODES } from '../filters.js';
+import { nightScore, tonightFilter, MODES, TYPES, sobriety, sobrietySummary, screenStreak, fmtGoal, PAUSE_MIN, OPEN_MIN } from '../filters.js';
 import { sobrietyCard } from './filters.js';
 
 function greeting() {
@@ -31,6 +31,90 @@ export function sourceLabel(n) {
   if (n.source === 'auto') return `Détection auto · ${conf}`;
   if (n.source === 'health') return n.confidence >= 0.9 ? 'Apple Santé · phases mesurées' : 'Apple Santé · temps au lit';
   return n.edited ? 'Corrigée à la main' : 'Saisie manuelle';
+}
+
+/** « Séries en cours » : nuits au-dessus du seuil + jours sous l'objectif de temps d'écran */
+function streaksCard(state, st) {
+  const sc = screenStreak(state);
+  const goal = fmtGoal(sc.goal);
+  return `<section class="card streaks">
+    <span class="eyebrow">Séries en cours</span>
+    <div class="streak-grid">
+      <div class="streak-item">
+        <span class="streak-ic sleep">☾</span>
+        <b class="num xl">${st.current}<small> nuit${st.current > 1 ? 's' : ''}</small></b>
+        <span class="meta">≥ ${fmtDur(streakThreshold(state.settings))} de sommeil · record ${st.best}</span>
+      </div>
+      <button class="streak-item" data-action="sobriety-open" data-key="${lastNightKey()}">
+        <span class="streak-ic screen">▯</span>
+        <b class="num xl">${sc.tracked ? sc.current : '—'}<small> jour${sc.current > 1 ? 's' : ''}</small></b>
+        <span class="meta">${sc.tracked ? `sous ${goal} d’écran · record ${sc.best}` : `sous ${goal} d’écran (à mesurer dans l’app iPhone)`}</span>
+      </button>
+    </div>
+  </section>`;
+}
+
+/** Fiche détaillée de la sobriété numérique (ouverte depuis la carte avec la note) */
+export function renderSobrietySheet(ctx) {
+  const state = ctx.state;
+  const key = state.ui.modal?.key || lastNightKey();
+  const s = sobriety(state, key);
+  const week = Array.from({ length: 7 }, (_, i) => addDays(key, i - 6));
+  const prev = week.map((k) => addDays(k, -7));
+  const sw = sobrietySummary(state, week);
+  const sp = sobrietySummary(state, prev);
+  const sc = screenStreak(state);
+  const du = week.map((k) => state.dayUsage?.[addDays(k, 1)]).filter((v) => v != null);
+  const dayAvg = du.length ? Math.round(du.reduce((a, b) => a + b, 0) / du.length) : null;
+  const tone = (v) => (v >= 80 ? '#00C7BE' : v >= 55 ? '#FFD84D' : '#FF9F43');
+  const bars = week.map((k) => {
+    const x = sobriety(state, k);
+    return `<div class="sb-col" ${x ? `data-tip="${fmtNightLabel(k, { long: true })}
+Sobriété ${x.score}/100${x.minutes != null ? ` · ${x.minutes} min d’écran` : ''}"` : ''}>
+      <div class="sb-track"><i style="height:${x ? Math.max(6, x.score) : 0}%;background:${x ? tone(x.score) : 'transparent'}"></i></div>
+      <span>${DOW_LETTER[dowMon(k)]}</span></div>`;
+  }).join('');
+  const delta = sw && sp ? sw.score - sp.score : null;
+  return `
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <div class="sheet sob-sheet" role="dialog" aria-modal="true" aria-labelledby="sob-title">
+      <div class="sheet-grip"></div>
+      <h2 id="sob-title">Sobriété numérique</h2>
+      <p class="sub">${fmtNightLabel(key, { long: true })}</p>
+      <div class="sob-hero" style="--c:${s ? tone(s.score) : '#8B5CF6'}">
+        <b class="num">${s ? s.score : '—'}<small>/100</small></b>
+        <span>${s ? (s.score >= 80 ? 'Très sobre' : s.score >= 55 ? 'Correct' : 'Écran trop présent') : 'Pas encore mesurée'}</span>
+      </div>
+
+      <h3 class="sheet-h3">Les 7 dernières nuits</h3>
+      <div class="sb-bars">${bars}</div>
+      <div class="kpis compact">
+        <div class="kpi"><span class="eyebrow">Moyenne</span><b class="num">${sw ? sw.score : '—'}<small>/100</small></b><span class="meta">${delta == null ? '' : `${delta >= 0 ? '+' : '−'}${Math.abs(delta)} pts vs semaine d’avant`}</span></div>
+        <div class="kpi"><span class="eyebrow">Écran la nuit</span><b class="num">${sw?.minutes ?? '—'}<small> min</small></b><span class="meta">moyenne autour du coucher</span></div>
+        <div class="kpi"><span class="eyebrow">Écran par jour</span><b class="num">${dayAvg == null ? '—' : fmtGoal(Math.round(dayAvg / 5) * 5)}</b><span class="meta">objectif ${fmtGoal(sc.goal)}</span></div>
+        <div class="kpi"><span class="eyebrow">Écarts</span><b class="num">${sw ? sw.pauses + sw.exceptions : 0}</b><span class="meta">${sw ? `${sw.pauses} pause${sw.pauses > 1 ? 's' : ''} · ${sw.exceptions} exception${sw.exceptions > 1 ? 's' : ''}` : 'aucun'}</span></div>
+      </div>
+
+      <h3 class="sheet-h3">Comment est calculée la note</h3>
+      <ul class="calc">
+        <li><b>100 points</b> au départ, pour la nuit de 18:00 à midi.</li>
+        <li><b>Temps d’écran nocturne</b> (apps suivies, d’une heure avant ${state.settings.targetBed} jusqu’à ${state.settings.targetWake}) : les 10 premières minutes sont tolérées, puis −1,2 pt par minute (−60 max).</li>
+        <li><b>−10 par écart</b> en mode normal (pause, +${PAUSE_MIN} min, ouverture en plus, session arrêtée).</li>
+        <li><b>−15 par exception</b> utilisée en mode strict.</li>
+        <li>Le <b>score de la nuit</b> combine sommeil (70 %) et sobriété (30 %). La couleur de la nuit reste celle de la durée.</li>
+      </ul>
+
+      <h3 class="sheet-h3">Tes règles</h3>
+      <ul class="calc">${Object.entries(TYPES).map(([k, t]) => `<li><b>${t.label}</b> : ${t.desc}</li>`).join('')}
+        <li><b>${MODES.normal.label}</b> : ${MODES.normal.desc}</li>
+        <li><b>${MODES.strict.label}</b> : ${MODES.strict.desc} Jusqu’à 5 exceptions par semaine.</li>
+      </ul>
+      <p class="hint">Apple ne donne pas le nombre de déverrouillages aux apps : il n’entre pas dans la note.</p>
+      <div class="btn-row">
+        <button class="btn ghost" data-action="close-modal">Fermer</button>
+        <button class="btn primary mint" data-action="sobriety-filters">Gérer les filtres</button>
+      </div>
+    </div>`;
 }
 
 function empty() {
@@ -103,7 +187,7 @@ export function render(ctx) {
       <div class="key">${n.source === 'health' ? '' : '<span><i class="k-tick"></i>Utilisation</span>'}<span><i class="k-lat"></i>Endormissement</span><span><i class="k-sleep"></i>Sommeil</span><span><i class="k-wake"></i>${n.source === 'health' ? 'Réveil nocturne' : 'Coup d’œil'}</span></div>
     </section>` : ''}
 
-    ${sobrietyCard(state, key, { link: true })}
+    ${sobrietyCard(state, key)}
 
     <section class="card tonight">
       <h2>Ce soir</h2>
@@ -121,18 +205,18 @@ export function render(ctx) {
       ${prevWeek.n && week.n ? `<p class="meta">7 nuits d’avant : ${fmtDur(prevWeek.avgDur)} en moyenne (${LEVELS[prevWeek.level].adj}). Couleur = durée moyenne.</p>` : ''}
     </section>
 
-    <div class="grid2">
-      <section class="card stat streak">
-        <span class="eyebrow">Série en cours</span>
-        <b class="num xl">${st.current}<small> nuit${st.current > 1 ? 's' : ''}</small></b>
-        <span class="meta">≥ ${fmtDur(streakThreshold(settings))} · record ${st.best}</span>
-      </section>
-      <button class="card stat tip-card tone-${tip.tone}" data-action="go" data-view="stats">
-        <span class="eyebrow">Conseil</span>
-        <b>${tip.title}</b>
-        <span class="meta">Voir les stats →</span>
-      </button>
-    </div>`;
+    ${streaksCard(state, st)}
+    <button class="card stat tip-card tone-${tip.tone}" data-action="go" data-view="stats">
+      <span class="eyebrow">Conseil</span>
+      <b>${tip.title}</b>
+      <span class="meta">Voir les stats →</span>
+    </button>`;
 }
 
-export const actions = {};
+export const actions = {
+  'sobriety-open': (el, ctx) => {
+    ctx.state.ui.modal = { type: 'sobriety', key: el.dataset.key || lastNightKey() };
+    ctx.renderModal();
+  },
+  'sobriety-filters': (el, ctx) => { ctx.closeModal(); ctx.go('filters'); },
+};

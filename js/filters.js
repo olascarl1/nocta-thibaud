@@ -1,53 +1,75 @@
-// Filtres de blocage d'apps et score de sobriété numérique.
+// Règles de contrôle du temps d'écran et score de sobriété numérique.
 //
-// Un filtre = des apps choisies + une plage horaire + des jours + un mode :
-//   - normal : pause de 15 min possible (comptée comme écart)
-//   - strict : aucun déblocage, sauf « exceptions » limitées par semaine (0 à 3)
-//              et le filtre ne peut être ni modifié ni désactivé pendant sa plage.
-// Le blocage réel est fait par l'app iOS (Screen Time / ManagedSettings).
+// 4 types de règles (comme les apps de bien-être numérique) :
+//   - schedule : Planning — apps bloquées sur une plage horaire, certains jours
+//   - limit    : Limite de temps — X min par jour sur des apps/catégories, puis blocage
+//   - opens    : Limite d'ouvertures — X ouvertures par jour (chacune donne OPEN_MIN min)
+//   - session  : Session de focus — minuteur qui bloque une sélection ou toutes les apps
+// Deux modes :
+//   - normal : on peut se débloquer (pause, +15 min, +1 ouverture, arrêt) → compté comme écart
+//   - strict : uniquement via les exceptions de la semaine (0 à 5) ; règle verrouillée pendant qu'elle agit
+// Le blocage réel est fait par l'app iOS (Screen Time / ManagedSettings / DeviceActivity).
 
 import { MIN, HOUR, DAY, hhmmToMin, minToClock, dateKey, parseKey, addDays, dowMon, weekStart, clamp, mean } from './util.js';
 
-export const PAUSE_MIN = 15; // minimum imposé par iOS pour une plage DeviceActivity
+export const PAUSE_MIN = 15;   // pause / +15 min / exception
+export const OPEN_MIN = 10;    // durée d'accès accordée par une ouverture
+export const MAX_EXCEPTIONS = 5;
+export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
 export const MODES = {
-  normal: { label: 'Normal', desc: 'Pause de 15 min possible, comptée comme écart.' },
-  strict: { label: 'Strict', desc: 'Aucun déblocage, sauf tes exceptions de la semaine. Impossible à modifier pendant la plage.' },
+  normal: { label: 'Normal', desc: 'Tu peux te débloquer (pause, temps ou ouverture en plus). Chaque déblocage compte comme un écart.' },
+  strict: { label: 'Strict', desc: 'Aucun déblocage, sauf tes exceptions de la semaine. La règle est verrouillée tant qu’elle agit.' },
+};
+
+export const TYPES = {
+  schedule: { label: 'Planning', icon: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z', desc: 'Bloque des apps sur une plage horaire, les jours choisis.' },
+  limit: { label: 'Limite de temps', icon: 'M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9', desc: 'X minutes par jour sur des apps ou catégories, puis blocage jusqu’à minuit.' },
+  opens: { label: 'Limite d’ouvertures', icon: 'M4 12h16M12 4v16M5 5l14 14', desc: `X ouvertures par jour. Chaque ouverture donne ${OPEN_MIN} min.` },
+  session: { label: 'Session', icon: 'M9 2h6M12 14l3-3M12 6a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z', desc: 'Minuteur de focus : bloque une sélection ou toutes les apps.' },
 };
 
 export function templates(settings) {
   const bed = hhmmToMin(settings.targetBed);
   return [
-    { name: 'Couvre-feu réseaux', start: minToClock(bed - 30), end: settings.targetWake, mode: 'normal', exceptionsPerWeek: 3, hint: 'Réseaux sociaux bloqués 30 min avant ton coucher' },
-    { name: 'Nuit sans écran', start: settings.targetBed, end: settings.targetWake, mode: 'strict', exceptionsPerWeek: 1, hint: 'Mode strict, 1 exception par semaine' },
-    { name: 'Focus matin', start: settings.targetWake, end: minToClock(hhmmToMin(settings.targetWake) + 60), mode: 'normal', exceptionsPerWeek: 3, hint: 'Pas de réseaux la première heure' },
+    { type: 'schedule', name: 'Couvre-feu réseaux', start: minToClock(bed - 30), end: settings.targetWake, mode: 'normal', exceptionsPerWeek: 3, hint: 'Réseaux sociaux bloqués 30 min avant ton coucher' },
+    { type: 'limit', name: 'Réseaux 45 min/jour', limitMin: 45, mode: 'normal', exceptionsPerWeek: 3, hint: 'Au-delà de 45 min, bloqué jusqu’à minuit' },
+    { type: 'opens', name: 'Ouvertures limitées', maxOpens: 5, mode: 'normal', exceptionsPerWeek: 3, hint: `5 ouvertures de ${OPEN_MIN} min par jour` },
+    { type: 'session', name: 'Focus 25 min', durationMin: 25, allApps: true, mode: 'strict', exceptionsPerWeek: 1, hint: 'Toutes les apps bloquées pendant 25 min' },
   ];
 }
 
-export function newFilter(settings, tpl = templates(settings)[0]) {
+const DEFAULTS = (settings) => ({
+  schedule: { start: minToClock(hhmmToMin(settings.targetBed) - 30), end: settings.targetWake },
+  limit: { limitMin: 45 },
+  opens: { maxOpens: 5 },
+  session: { durationMin: 25, allApps: false },
+});
+
+export function newRule(settings, type = 'schedule', tpl = null) {
+  const base = tpl || templates(settings).find((t) => t.type === type);
+  const { hint, ...rest } = base;
   return {
     id: `f${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`,
-    name: tpl.name,
-    start: tpl.start,
-    end: tpl.end,
-    days: [0, 1, 2, 3, 4, 5, 6],
-    mode: tpl.mode,
-    exceptionsPerWeek: tpl.exceptionsPerWeek,
+    days: [...ALL_DAYS],
     enabled: true,
     picked: { apps: 0, categories: 0, domains: 0 },
+    ...DEFAULTS(settings)[rest.type],
+    ...rest,
   };
 }
+/** Compatibilité : anciens filtres sans type = Planning */
+export const ruleType = (f) => f.type || 'schedule';
 
-/** Durée de la plage en minutes (passe minuit si fin ≤ début) */
 export function windowLength(f) {
   const s = hhmmToMin(f.start);
   const e = hhmmToMin(f.end);
   return e > s ? e - s : 1440 - s + e;
 }
 
-/** Plage en cours qui contient `now`, ou null. Les jours sont ceux du DÉBUT de la plage. */
+/** Plage Planning en cours qui contient `now`, ou null. Les jours sont ceux du DÉBUT de la plage. */
 export function activeWindow(f, now = Date.now()) {
-  if (!f.enabled) return null;
+  if (!f.enabled || ruleType(f) !== 'schedule') return null;
   const d = new Date(now);
   const mins = d.getHours() * 60 + d.getMinutes();
   const s = hhmmToMin(f.start);
@@ -63,9 +85,9 @@ export function activeWindow(f, now = Date.now()) {
   return { start, end: start + windowLength(f) * MIN };
 }
 
-/** Prochain début de plage (dans les 8 jours) */
+/** Prochain début de plage Planning (dans les 8 jours) */
 export function nextStart(f, now = Date.now()) {
-  if (!f.enabled || !f.days.length) return null;
+  if (!f.enabled || ruleType(f) !== 'schedule' || !f.days.length) return null;
   const s = hhmmToMin(f.start);
   for (let i = 0; i < 8; i++) {
     const k = addDays(dateKey(new Date(now)), i);
@@ -75,24 +97,91 @@ export function nextStart(f, now = Date.now()) {
   return null;
 }
 
+/** Règle journalière (limite, ouvertures) active aujourd'hui ? */
+export const dayActive = (f, now = Date.now()) => f.enabled && f.days.includes(dowMon(dateKey(new Date(now))));
+
+const midnight = (now) => parseKey(addDays(dateKey(new Date(now)), 1)).getTime();
+
 export const pausedUntil = (state, f, now = Date.now()) => ((state.pauses?.[f.id] || 0) > now ? state.pauses[f.id] : null);
 
-/** 'off' | 'idle' | 'active' | 'paused' */
-export function status(state, f, now = Date.now()) {
-  if (!f.enabled) return 'off';
-  if (!activeWindow(f, now)) return 'idle';
-  return pausedUntil(state, f, now) ? 'paused' : 'active';
+/** État du jour d'une règle (fourni par iOS ; remis à zéro chaque jour) */
+export function ruleState(state, f, now = Date.now()) {
+  const rs = state.ruleState?.[f.id] || {};
+  const today = dateKey(new Date(now));
+  return {
+    usedMin: rs.day === today ? rs.usedMin || 0 : 0,
+    limitReached: rs.day === today && !!rs.limitReached,
+    opens: rs.day === today ? rs.opens || 0 : 0,
+    grantUntil: (rs.grantUntil || 0) > now ? rs.grantUntil : null,
+    sessionUntil: (rs.sessionUntil || 0) > now ? rs.sessionUntil : null,
+  };
 }
 
-/** Un filtre strict est verrouillé pendant toute sa plage (même en pause d'exception). */
-export const isLocked = (state, f, now = Date.now()) => f.mode === 'strict' && !!activeWindow(f, now);
+/**
+ * Statut affiché :
+ *  'off'      désactivée
+ *  'idle'     pas de blocage prévu maintenant (hors plage / pas aujourd'hui / session prête)
+ *  'counting' limite de temps : en cours de décompte
+ *  'armed'    limite d'ouvertures : apps bloquées, ouvertures restantes (via l'écran de blocage)
+ *  'open'     limite d'ouvertures : accès en cours
+ *  'active'   blocage en cours, sans déblocage gratuit
+ *  'paused'   déblocage temporaire (pause, +15 min, exception)
+ */
+export function status(state, f, now = Date.now()) {
+  if (!f.enabled) return 'off';
+  const t = ruleType(f);
+  const rs = ruleState(state, f, now);
+  const paused = !!pausedUntil(state, f, now);
+  if (t === 'schedule') {
+    if (!activeWindow(f, now)) return 'idle';
+    return paused ? 'paused' : 'active';
+  }
+  if (t === 'session') return rs.sessionUntil ? (paused ? 'paused' : 'active') : 'idle';
+  if (!dayActive(f, now)) return 'idle';
+  if (t === 'limit') return rs.limitReached ? (paused ? 'paused' : 'active') : 'counting';
+  // opens
+  if (rs.grantUntil) return 'open';
+  if (rs.opens >= f.maxOpens) return paused ? 'paused' : 'active';
+  return 'armed';
+}
+
+/** Quand le blocage actuel se termine (pour l'affichage) */
+export function blockEnd(state, f, now = Date.now()) {
+  const t = ruleType(f);
+  if (t === 'schedule') return activeWindow(f, now)?.end ?? null;
+  if (t === 'session') return ruleState(state, f, now).sessionUntil;
+  return midnight(now);
+}
+
+/** Une règle stricte est verrouillée (ni modifiable, ni désactivable, ni supprimable) tant qu'elle agit. */
+export function isLocked(state, f, now = Date.now()) {
+  if (f.mode !== 'strict' || !f.enabled) return false;
+  const t = ruleType(f);
+  if (t === 'schedule') return !!activeWindow(f, now);
+  if (t === 'session') return !!ruleState(state, f, now).sessionUntil;
+  return dayActive(f, now);
+}
 
 export function exceptionsUsed(state, f, now = Date.now()) {
   const from = parseKey(weekStart(dateKey(new Date(now)))).getTime();
   return (state.breaks || []).filter((b) => b.filterId === f.id && b.kind === 'exception' && b.t >= from).length;
 }
 
-export const exceptionsLeft = (state, f, now = Date.now()) => Math.max(0, f.exceptionsPerWeek - exceptionsUsed(state, f, now));
+export const exceptionsLeft = (state, f, now = Date.now()) => Math.max(0, (f.exceptionsPerWeek ?? 0) - exceptionsUsed(state, f, now));
+
+/** Texte du déblocage proposé dans Nocta (mode normal), selon le type */
+export function unlockLabel(f) {
+  return { schedule: `Pause ${PAUSE_MIN} min`, limit: `+${PAUSE_MIN} min`, opens: '+1 ouverture', session: 'Arrêter' }[ruleType(f)];
+}
+
+/** Résumé d'une règle : « 22:30 → 07:00 · tous les jours », « 45 min/jour · en semaine »… */
+export function ruleSummary(f) {
+  const t = ruleType(f);
+  if (t === 'schedule') return `${f.start} → ${f.end} · ${daysLabel(f.days)}`;
+  if (t === 'limit') return `${f.limitMin} min par jour · ${daysLabel(f.days)}`;
+  if (t === 'opens') return `${f.maxOpens} ouverture${f.maxOpens > 1 ? 's' : ''} par jour · ${daysLabel(f.days)}`;
+  return `${f.durationMin} min · ${f.allApps ? 'toutes les apps' : 'apps choisies'}`;
+}
 
 export function pickedLabel(p) {
   if (!p || !(p.apps || p.categories || p.domains)) return 'Aucune app choisie';
@@ -103,12 +192,22 @@ export function pickedLabel(p) {
   return parts.join(' · ');
 }
 
+export const hasApps = (f) => (ruleType(f) === 'session' && f.allApps) || !!(f.picked?.apps || f.picked?.categories || f.picked?.domains);
+
 export function daysLabel(days) {
   const sorted = [...days].sort();
   if (sorted.length === 7) return 'tous les jours';
   if (sorted.join() === '0,1,2,3,4') return 'en semaine';
   if (sorted.join() === '5,6') return 'le week-end';
   return sorted.map((d) => ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'][d]).join(', ');
+}
+
+/** Contrôle avant enregistrement ; renvoie un message d'erreur ou null */
+export function validate(f) {
+  const t = ruleType(f);
+  if (t !== 'session' && !f.days.length) return 'Choisis au moins un jour.';
+  if (t === 'schedule' && windowLength(f) < 15) return 'La plage doit durer au moins 15 minutes.';
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -195,8 +294,30 @@ export function sobrietyTips(state, endKey) {
 export function tonightFilter(state, now = Date.now()) {
   let best = null;
   for (const f of state.filters || []) {
-    const t = nextStart(f, now);
+    const t = nextStart(f, now); // Planning uniquement
     if (t && t - now < DAY && (!best || t < best.t)) best = { f, t };
   }
   return best;
 }
+
+/** Temps d'écran quotidien : série de jours (jusqu'à hier) sous l'objectif, et record */
+export function screenStreak(state, now = Date.now()) {
+  const goal = state.settings.screenGoalMin || 180;
+  const du = state.dayUsage || {};
+  const ok = (k) => du[k] != null && du[k] < goal;
+  const yesterday = addDays(dateKey(new Date(now)), -1);
+  let current = 0;
+  while (ok(addDays(yesterday, -current))) current++;
+  let best = 0;
+  let run = 0;
+  let prev = null;
+  for (const k of Object.keys(du).sort()) {
+    run = ok(k) ? (prev && addDays(prev, 1) === k ? run + 1 : 1) : 0;
+    prev = ok(k) ? k : null;
+    best = Math.max(best, run);
+  }
+  const today = du[dateKey(new Date(now))];
+  return { current, best, goal, today: today ?? null, tracked: Object.keys(du).length > 0 };
+}
+
+export const fmtGoal = (min) => (min % 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}` : `${min / 60} h`);

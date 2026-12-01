@@ -33,8 +33,8 @@ enum WebApp {
         coordinator.webView = webView
         #if os(iOS)
         webView.isOpaque = false
-        webView.backgroundColor = .black
-        webView.scrollView.backgroundColor = .black
+        webView.backgroundColor = .systemBackground
+        webView.scrollView.backgroundColor = .systemBackground
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         // Échelle fixe à 1 : pas de zoom au lancement ni au toucher d'un champ
         webView.scrollView.minimumZoomScale = 1
@@ -116,6 +116,30 @@ final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
     }
 
     #if os(iOS)
+    private var observingAppearance = false
+
+    /// Mode clair/sombre de l'iPhone (celui de la scène, pas celui imposé à la fenêtre).
+    func systemScheme() -> String {
+        let style = webView?.window?.windowScene?.traitCollection.userInterfaceStyle ?? UITraitCollection.current.userInterfaceStyle
+        observeSystemAppearance()
+        return style == .light ? "light" : "dark"
+    }
+
+    /// Prévient la page quand on change le mode de l'iPhone (Centre de contrôle, réglages, automatique).
+    private func observeSystemAppearance() {
+        guard !observingAppearance, let scene = webView?.window?.windowScene else { return }
+        observingAppearance = true
+        scene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (scene: UIWindowScene, _: UITraitCollection) in
+            let scheme = scene.traitCollection.userInterfaceStyle == .light ? "light" : "dark"
+            self?.webView?.evaluateJavaScript("window.__noctaSystemScheme && window.__noctaSystemScheme('\(scheme)')")
+        }
+    }
+
+    /// Mode choisi dans Nocta : barre d'état, sélecteur d'apps et alertes suivent.
+    func setTheme(_ theme: String) {
+        webView?.window?.overrideUserInterfaceStyle = theme == "light" ? .light : .dark
+    }
+
     private var presenter: UIViewController? {
         var vc = webView?.window?.rootViewController
         while let next = vc?.presentedViewController { vc = next }
@@ -163,6 +187,8 @@ final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
     }
     #else
     func share(fileURL: URL) {}
+    func systemScheme() -> String { "dark" }
+    func setTheme(_ theme: String) {}
     #endif
 
     // Les liens externes s'ouvrent dans Safari, pas dans l'app

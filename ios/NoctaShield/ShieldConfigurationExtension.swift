@@ -1,42 +1,67 @@
-// Écran affiché par iOS quand on ouvre une app bloquée par un filtre Nocta.
+// Écran affiché par iOS quand on ouvre une app bloquée par une règle Nocta.
 import ManagedSettings
 import ManagedSettingsUI
 import UIKit
 
 class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     override func configuration(shielding application: Application) -> ShieldConfiguration {
-        make(appName: application.localizedDisplayName)
+        make(FilterEngine.rule(application: application.token), appName: application.localizedDisplayName)
     }
 
     override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
-        make(appName: application.localizedDisplayName)
+        make(FilterEngine.rule(application: application.token, category: category.token), appName: application.localizedDisplayName)
     }
 
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-        make(appName: webDomain.domain)
+        make(FilterEngine.rule(webDomain: webDomain.token), appName: webDomain.domain)
     }
 
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
-        make(appName: webDomain.domain)
+        make(FilterEngine.rule(category: category.token, webDomain: webDomain.token), appName: webDomain.domain)
     }
 
-    private func make(appName: String?) -> ShieldConfiguration {
-        let f = FilterEngine.activeFilter()
+    private static let mint = UIColor(red: 0, green: 0.78, blue: 0.75, alpha: 1)
+    private static let violet = UIColor(red: 0.55, green: 0.36, blue: 0.96, alpha: 1)
+
+    private func make(_ f: FilterConfig?, appName: String?) -> ShieldConfiguration {
         let strict = f?.mode == "strict"
-        let what = appName.map { "\($0) est bloquée" } ?? "App bloquée"
-        let until = f.map { " jusqu’à \($0.end)" } ?? ""
-        let how = strict
-            ? "Mode strict : seules tes exceptions de la semaine peuvent la débloquer, depuis Nocta."
-            : "Ouvre Nocta pour une pause de 15 min (elle comptera dans ta sobriété)."
+        let what = appName ?? "Cette app"
+        var detail = "\(what) est bloquée."
+        var primary = "Fermer"
+        var secondary: String?
+        switch f?.kind {
+        case "limit":
+            detail = "Limite de \(f?.limitMin ?? 0) min atteinte pour aujourd’hui. \(what) est bloquée jusqu’à minuit."
+        case "opens":
+            let left = f.map(FilterEngine.opensLeft) ?? 0
+            if left > 0 {
+                detail = "\(left) ouverture\(left > 1 ? "s" : "") de \(FilterEngine.openMinutes) min restante\(left > 1 ? "s" : "") aujourd’hui."
+                primary = "Ouvrir \(what)"
+                secondary = "Fermer"
+            } else {
+                detail = "Plus d’ouvertures aujourd’hui. \(what) est bloquée jusqu’à minuit."
+            }
+        case "session":
+            let until = f.map { Date(timeIntervalSince1970: FilterStore.state($0.id).sessionUntil) }
+            let fmt = DateFormatter(); fmt.dateFormat = "HH:mm"
+            detail = "Session de focus en cours\(until.map { " jusqu’à \(fmt.string(from: $0))" } ?? "")."
+        default:
+            detail = "\(what) est bloquée\(f.map { " jusqu’à \($0.end)" } ?? "")."
+        }
+        if f?.kind != "opens" || secondary == nil {
+            detail += strict ? "\nMode strict : seules tes exceptions de la semaine peuvent la débloquer, depuis Nocta."
+                             : "\nOuvre Nocta pour te débloquer (ça comptera dans ta sobriété)."
+        }
         return ShieldConfiguration(
-            backgroundBlurStyle: .systemUltraThinMaterialDark,
-            backgroundColor: UIColor(red: 0.02, green: 0.02, blue: 0.04, alpha: 0.92),
+            backgroundBlurStyle: .systemUltraThinMaterial,
+            backgroundColor: UIColor.systemBackground.withAlphaComponent(0.9),
             icon: UIImage(systemName: strict ? "lock.fill" : "moon.stars.fill")?
-                .withTintColor(UIColor(red: 0.55, green: 0.36, blue: 0.96, alpha: 1), renderingMode: .alwaysOriginal),
-            title: ShieldConfiguration.Label(text: f?.name ?? "Nocta", color: .white),
-            subtitle: ShieldConfiguration.Label(text: "\(what)\(until).\n\(how)", color: UIColor(white: 1, alpha: 0.7)),
-            primaryButtonLabel: ShieldConfiguration.Label(text: "Fermer", color: .white),
-            primaryButtonBackgroundColor: UIColor(red: 0.18, green: 0.42, blue: 1, alpha: 1)
+                .withTintColor(strict ? Self.violet : Self.mint, renderingMode: .alwaysOriginal),
+            title: ShieldConfiguration.Label(text: f?.name ?? "Nocta", color: .label),
+            subtitle: ShieldConfiguration.Label(text: detail, color: .secondaryLabel),
+            primaryButtonLabel: ShieldConfiguration.Label(text: primary, color: .white),
+            primaryButtonBackgroundColor: Self.mint,
+            secondaryButtonLabel: secondary.map { ShieldConfiguration.Label(text: $0, color: .secondaryLabel) }
         )
     }
 }
