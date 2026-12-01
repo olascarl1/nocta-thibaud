@@ -158,23 +158,46 @@ final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
 
     // --- Temps d'écran natif -------------------------------------------------------
     private var slotHost: UIHostingController<TopAppsSlot>?
+    private var slotClip: UIView?            // conteneur qui coupe la carte au niveau de la barre d'onglets
+    private var slotFrame: CGRect = .zero
+    private var tabbarHeight: CGFloat = 0
+    private var slotScrollObservation: NSKeyValueObservation?
 
     /// Pose (ou cache) le top 5 natif à l'emplacement réservé par la page web.
     /// La vue est ajoutée dans le contenu défilant de la WebView : elle suit la page sans décalage.
-    func updateSlot(visible: Bool, frame: CGRect) {
+    func updateSlot(visible: Bool, frame: CGRect, tabbar: CGFloat) {
         guard let scroll = webView?.scrollView else { return }
-        guard visible else { slotHost?.view.isHidden = true; return }
-        let wasHidden = slotHost?.view.isHidden ?? true
+        guard visible else { slotClip?.isHidden = true; return }
+        let wasHidden = slotClip?.isHidden ?? true
         if slotHost == nil {
             let host = UIHostingController(rootView: TopAppsSlot(refresh: Date()) { [weak self] in self?.presentScreenTime() })
             host.view.backgroundColor = .clear
-            scroll.addSubview(host.view)
+            let clip = UIView()
+            clip.clipsToBounds = true
+            clip.backgroundColor = .clear
+            clip.addSubview(host.view)
+            scroll.addSubview(clip)
             slotHost = host
+            slotClip = clip
+            slotScrollObservation = scroll.observe(\.contentOffset) { [weak self] _, _ in self?.clipSlot() }
         } else if wasHidden {
             slotHost?.rootView = TopAppsSlot(refresh: Date()) { [weak self] in self?.presentScreenTime() }
         }
-        slotHost?.view.frame = frame
-        slotHost?.view.isHidden = false
+        slotFrame = frame
+        tabbarHeight = tabbar
+        slotHost?.view.frame = CGRect(origin: .zero, size: frame.size)
+        slotClip?.isHidden = false
+        clipSlot()
+    }
+
+    /// Une vue native se dessine toujours au-dessus de la page web, barre d'onglets comprise.
+    /// On coupe donc la carte là où commence la barre (fixe en bas de l'écran), à chaque défilement :
+    /// la barre reste visible et ses boutons restent touchables.
+    private func clipSlot() {
+        guard let clip = slotClip, let scroll = webView?.scrollView else { return }
+        let barTop = scroll.contentOffset.y + scroll.bounds.height - tabbarHeight
+        let visible = max(0, min(slotFrame.height, barTop - slotFrame.minY))
+        clip.frame = CGRect(x: slotFrame.minX, y: slotFrame.minY, width: slotFrame.width, height: visible)
     }
 
     /// Écran « Temps d'écran » (ouvert depuis la carte de la page Nuit)
@@ -242,7 +265,7 @@ final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
     func share(fileURL: URL) {}
     func systemScheme() -> String { "dark" }
     func setTheme(_ theme: String) {}
-    func updateSlot(visible: Bool, frame: CGRect) {}
+    func updateSlot(visible: Bool, frame: CGRect, tabbar: CGFloat) {}
     func presentScreenTime() {}
     #endif
 

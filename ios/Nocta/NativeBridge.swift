@@ -73,7 +73,8 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
             // Emplacement réservé par la page pour le top 5 natif (coordonnées du document)
             let n = { (k: String) in (body[k] as? NSNumber)?.doubleValue ?? 0 }
             coordinator?.updateSlot(visible: body["visible"] as? Bool ?? false,
-                                    frame: CGRect(x: n("x"), y: n("y"), width: n("w"), height: n("h")))
+                                    frame: CGRect(x: n("x"), y: n("y"), width: n("w"), height: n("h")),
+                                    tabbar: n("tabbar"))
             replyHandler(true, nil)
 
         case "openScreenTime":

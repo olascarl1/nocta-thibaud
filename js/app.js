@@ -170,7 +170,9 @@ function syncSlots() {
     let msg = { name: 'top5', visible: false };
     if (el && !state.ui.modal) {
       const r = el.getBoundingClientRect();
-      msg = { name: el.dataset.nativeSlot, visible: true, x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+      // tabbar : hauteur de la barre d'onglets, que la vue native ne doit pas recouvrir
+      const tabbar = document.querySelector('.tabbar')?.getBoundingClientRect().height || 0;
+      msg = { name: el.dataset.nativeSlot, visible: true, x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height, tabbar };
     }
     const key = JSON.stringify(msg);
     if (key === lastSlot) return;
