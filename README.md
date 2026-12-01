@@ -89,7 +89,7 @@ Dans l'app, l'inscription propose **« Connecter Apple Santé »**. Ensuite, la 
 
 ```
 index.html              coquille de l'app
-manifest.webmanifest    installation PWA
+manifest.json    installation PWA
 sw.js                   cache hors-ligne
 css/app.css             thème (noir, bleu électrique, violet, vert pomme, blanc)
 js/app.js               état, navigation, infobulles, synchro auto
