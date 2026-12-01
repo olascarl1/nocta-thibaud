@@ -8,6 +8,7 @@ import { applyTheme, initTheme } from './theme.js';
 import * as onboarding from './views/onboarding.js';
 import * as today from './views/today.js';
 import * as filtersView from './views/filters.js';
+import * as screenView from './views/screen.js';
 import * as calendar from './views/calendar.js';
 import * as statsView from './views/stats.js';
 import * as widgets from './views/widgets.js';
@@ -15,7 +16,9 @@ import * as settingsView from './views/settings.js';
 import * as editor from './views/editor.js';
 import './sheet-swipe.js'; // fermer les fenêtres du bas en les faisant glisser
 
-const VIEWS = { today, filters: filtersView, calendar, stats: statsView, settings: settingsView };
+const VIEWS = { today, filters: filtersView, calendar, stats: statsView, settings: settingsView, screen: screenView };
+// Vues sans onglet : on garde l'onglet du parent allumé
+const PARENT_TAB = { screen: 'today' };
 // Anciens liens #widgets → Stats (les widgets y sont présentés)
 const ALIASES = { widgets: 'stats' };
 const viewFromHash = () => { const h = location.hash.slice(1); return ALIASES[h] || (h in VIEWS ? h : null); };
@@ -106,6 +109,7 @@ const ctx = {
 function render() {
   if (!state.settings.onboarded) {
     app.innerHTML = onboarding.render(ctx);
+    syncSlots();
     return;
   }
   const v = VIEWS[state.view];
@@ -113,11 +117,12 @@ function render() {
     <main class="view view-${state.view}">${v.render(ctx)}</main>
     <nav class="tabbar" aria-label="Navigation">
       ${TABS.map((t) => `
-        <button class="tab ${t.id === state.view ? 'on' : ''}" data-action="go" data-view="${t.id}" aria-current="${t.id === state.view ? 'page' : 'false'}">
+        <button class="tab ${t.id === (PARENT_TAB[state.view] || state.view) ? 'on' : ''}" data-action="go" data-view="${t.id}" aria-current="${t.id === state.view ? 'page' : 'false'}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>
           <span>${t.label}</span>
         </button>`).join('')}
     </nav>`;
+  syncSlots();
 }
 
 function modalHtml(m) {
@@ -152,7 +157,29 @@ function renderModal() {
   shownModal = m;
   modalRoot.innerHTML = html;
   document.body.classList.toggle('modal-open', !!m);
+  syncSlots();
 }
+
+// App iOS : vue native (top 5 du temps d'écran) posée sur l'emplacement réservé par la page.
+// On transmet sa position dans le document ; elle est cachée si une fenêtre s'ouvre.
+let lastSlot = '';
+function syncSlots() {
+  if (!isNative) return;
+  requestAnimationFrame(() => {
+    const el = document.querySelector('[data-native-slot]');
+    let msg = { name: 'top5', visible: false };
+    if (el && !state.ui.modal) {
+      const r = el.getBoundingClientRect();
+      msg = { name: el.dataset.nativeSlot, visible: true, x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+    }
+    const key = JSON.stringify(msg);
+    if (key === lastSlot) return;
+    lastSlot = key;
+    call('slot', msg).catch(() => {});
+  });
+}
+window.addEventListener('resize', syncSlots);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncSlots).observe(document.getElementById('app'));
 
 // Délégation : chaque élément data-action="nom" appelle actions[nom] du module concerné
 const shared = {

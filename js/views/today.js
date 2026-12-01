@@ -5,6 +5,7 @@ import { nightTimeline, ring } from '../charts.js';
 import { isNative } from '../native.js';
 import { nightScore, tonightFilter, MODES, TYPES, sobriety, sobrietySummary, screenStreak, fmtGoal, PAUSE_MIN, OPEN_MIN } from '../filters.js';
 import { sobrietyCard } from './filters.js';
+import { screenCard } from './screen.js';
 
 function greeting() {
   const h = new Date().getHours();
@@ -189,15 +190,7 @@ export function render(ctx) {
 
     ${sobrietyCard(state, key)}
 
-    <section class="card tonight">
-      <h2>Ce soir</h2>
-      <p class="sub">Pour un réveil à ${settings.targetWake}, pose ton téléphone avant :</p>
-      <div class="tonight-row">
-        ${[4, 3].map((i) => `<div style="--c:${LEVELS[i].color}"><span class="pill" style="--c:${LEVELS[i].color}">Nuit ${LEVELS[i].adj}</span><b class="num">${bedtimeFor(i, settings)}</b></div>`).join('')}
-      </div>
-      ${tf ? `<button class="tonight-filter" data-action="go" data-view="filters"><span class="pill sm" style="--c:${tf.f.mode === 'strict' ? '#8B5CF6' : '#2F6BFF'}">${MODES[tf.f.mode].label}</span><span>« ${esc(tf.f.name)} » bloque tes apps à <b class="num">${fmtClock(tf.t)}</b></span></button>`
-        : '<button class="tonight-filter" data-action="go" data-view="filters"><span>Aucun filtre ce soir. Créer un couvre-feu →</span></button>'}
-    </section>
+    ${screenCard(state)}
 
     <section class="card">
       <div class="card-head"><h2>7 dernières nuits</h2>${weekLv ? `<span class="pill" style="--c:${weekLv.color}">Moy. ${fmtDur(week.avgDur)}</span>` : ''}</div>

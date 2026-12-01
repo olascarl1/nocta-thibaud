@@ -24,9 +24,11 @@ EXTS = [
          info='Config/NoctaShield-Info.plist', ent='Config/NoctaShield.entitlements', bundle='$(NOCTA_BUNDLE_ID).shield'),
     dict(name='NoctaShieldActionExtension', product='NoctaShieldActionExtension.appex', kind='ext', groups=['NoctaShieldAction', 'ScreenTime'],
          info='Config/NoctaShieldAction-Info.plist', ent='Config/NoctaShieldAction.entitlements', bundle='$(NOCTA_BUNDLE_ID).shieldaction'),
+    dict(name='NoctaReportExtension', product='NoctaReportExtension.appex', kind='ext', groups=['NoctaReport'],
+         info='Config/NoctaReport-Info.plist', ent='Config/NoctaReport.entitlements', bundle='$(NOCTA_BUNDLE_ID).report'),
 ]
 TARGETS = [APP] + EXTS
-GROUPS = ['Nocta', 'NoctaWidget', 'NoctaMonitor', 'NoctaShield', 'NoctaShieldAction', 'Shared', 'ScreenTime']
+GROUPS = ['Nocta', 'NoctaWidget', 'NoctaMonitor', 'NoctaShield', 'NoctaShieldAction', 'NoctaReport', 'Shared', 'ScreenTime']
 
 SCRIPT = r'''set -e
 # Copie la web app (dossier parent) dans le bundle, sous web/

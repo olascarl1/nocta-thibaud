@@ -11,6 +11,7 @@
 		A17E4080F93C7B212C758795 /* NoctaMonitorExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2518DB72182A99F0AB74CD7B; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A47D9BDFC1C98AEAFEF95F0B /* NoctaShieldExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AE8B45B012FF607ADE495FA6; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0F07546C06C2D078F10EC192 /* NoctaShieldActionExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D16D567C477F98A19B00D999; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D08F752C3BFECB58606CFBE1 /* NoctaReportExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DD5F45C157F6763336C2F42A; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,6 +43,13 @@
 			remoteGlobalIDString = 1C2EDE515C45286BA36A6E3F;
 			remoteInfo = NoctaShieldActionExtension;
 		};
+		56E233EFDB204720F4C04867 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4E462C81078D21E0BA8C3578 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 51C074F5DEA5171383D64F1A;
+			remoteInfo = NoctaReportExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -55,6 +63,7 @@
 				A17E4080F93C7B212C758795,
 				A47D9BDFC1C98AEAFEF95F0B,
 				0F07546C06C2D078F10EC192,
+				D08F752C3BFECB58606CFBE1,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -67,6 +76,7 @@
 		2518DB72182A99F0AB74CD7B /* NoctaMonitorExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NoctaMonitorExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE8B45B012FF607ADE495FA6 /* NoctaShieldExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NoctaShieldExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D16D567C477F98A19B00D999 /* NoctaShieldActionExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NoctaShieldActionExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD5F45C157F6763336C2F42A /* NoctaReportExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NoctaReportExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -75,6 +85,7 @@
 		1D203EDDFE46D0FA6298C0A6 /* NoctaMonitor */ = {isa = PBXFileSystemSynchronizedRootGroup; path = NoctaMonitor; sourceTree = "<group>"; };
 		49A870BDB8B9198F027C89EE /* NoctaShield */ = {isa = PBXFileSystemSynchronizedRootGroup; path = NoctaShield; sourceTree = "<group>"; };
 		61913F311E2560A0BB8AACA6 /* NoctaShieldAction */ = {isa = PBXFileSystemSynchronizedRootGroup; path = NoctaShieldAction; sourceTree = "<group>"; };
+		B70EBF48A3077A73048B0567 /* NoctaReport */ = {isa = PBXFileSystemSynchronizedRootGroup; path = NoctaReport; sourceTree = "<group>"; };
 		C88E29773BE3C198DA63D74C /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
 		BEAD9AC3BDFA01CC34C44E9B /* ScreenTime */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ScreenTime; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -115,6 +126,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		167A353B1DBF9537C17B3C3F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -126,6 +144,7 @@
 				1D203EDDFE46D0FA6298C0A6 /* NoctaMonitor */,
 				49A870BDB8B9198F027C89EE /* NoctaShield */,
 				61913F311E2560A0BB8AACA6 /* NoctaShieldAction */,
+				B70EBF48A3077A73048B0567 /* NoctaReport */,
 				C88E29773BE3C198DA63D74C /* Shared */,
 				BEAD9AC3BDFA01CC34C44E9B /* ScreenTime */,
 				FC576695204CE2C1EE319CFA /* Products */,
@@ -140,6 +159,7 @@
 				2518DB72182A99F0AB74CD7B /* NoctaMonitorExtension.appex */,
 				AE8B45B012FF607ADE495FA6 /* NoctaShieldExtension.appex */,
 				D16D567C477F98A19B00D999 /* NoctaShieldActionExtension.appex */,
+				DD5F45C157F6763336C2F42A /* NoctaReportExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -164,6 +184,7 @@
 				73D8AA670A1B04E202C74FB7,
 				5A14A80A5CAB082056D1EFF5,
 				3B4017F11C1A936EC0F7F4FE,
+				2C5E5BB3769EF223ABA9D646,
 			);
 			fileSystemSynchronizedGroups = (
 				9A09D07DCD4B08E77909DCF1 /* Nocta */,
@@ -269,6 +290,28 @@
 			productReference = D16D567C477F98A19B00D999 /* NoctaShieldActionExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		51C074F5DEA5171383D64F1A /* NoctaReportExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D79F47A61C4B141C1AA58BC3;
+			buildPhases = (
+				B8F2F33E5C129ED2D68490D9,
+				167A353B1DBF9537C17B3C3F,
+				C3B59822280DE58CFC0588E2,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B70EBF48A3077A73048B0567 /* NoctaReport */,
+			);
+			name = NoctaReportExtension;
+			packageProductDependencies = (
+			);
+			productName = NoctaReportExtension;
+			productReference = DD5F45C157F6763336C2F42A /* NoctaReportExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -294,6 +337,9 @@
 					1C2EDE515C45286BA36A6E3F = {
 						CreatedOnToolsVersion = 16.0;
 					};
+					51C074F5DEA5171383D64F1A = {
+						CreatedOnToolsVersion = 16.0;
+					};
 				};
 			};
 			buildConfigurationList = B8E6D370086C9478B4B978BB;
@@ -315,6 +361,7 @@
 				346997B4A7AD16F20EBDC9A2 /* NoctaMonitorExtension */,
 				028168B5B881659C4D8AD33E /* NoctaShieldExtension */,
 				1C2EDE515C45286BA36A6E3F /* NoctaShieldActionExtension */,
+				51C074F5DEA5171383D64F1A /* NoctaReportExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -349,6 +396,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AAC9842688AC032C2D727617 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C3B59822280DE58CFC0588E2 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -415,6 +469,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B8F2F33E5C129ED2D68490D9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -437,6 +498,11 @@
 			isa = PBXTargetDependency;
 			target = 1C2EDE515C45286BA36A6E3F /* NoctaShieldActionExtension */;
 			targetProxy = 785DE3736AFC3F2B629600BF /* PBXContainerItemProxy */;
+		};
+		2C5E5BB3769EF223ABA9D646 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 51C074F5DEA5171383D64F1A /* NoctaReportExtension */;
+			targetProxy = 56E233EFDB204720F4C04867 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -594,6 +660,30 @@
 			};
 			name = Debug;
 		};
+		16EBD79715B851F97C6F2779 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/NoctaReport.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MZPKPA566T;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/NoctaReport-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NOCTA_BUNDLE_ID).report";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		E334BCC7D54D2219F66B77EC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -741,6 +831,30 @@
 			};
 			name = Release;
 		};
+		B480EC525DE67FE0C4DCA988 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/NoctaReport.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MZPKPA566T;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/NoctaReport-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NOCTA_BUNDLE_ID).report";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -794,6 +908,15 @@
 			buildConfigurations = (
 				8CA0AF9F6CB856A4A88CB2C7 /* Debug */,
 				827BF66F47E6FB7769CFAFAD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D79F47A61C4B141C1AA58BC3 /* Build configuration list for PBXNativeTarget "NoctaReportExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16EBD79715B851F97C6F2779 /* Debug */,
+				B480EC525DE67FE0C4DCA988 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

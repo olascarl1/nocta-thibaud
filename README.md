@@ -93,6 +93,12 @@ Côté iOS, quatre extensions :
 | `NoctaShieldAction` (ShieldAction) | Bouton « Ouvrir » des limites d'ouvertures |
 | `ScreenTime/FilterEngine.swift` | Logique partagée : un `ManagedSettingsStore` par règle |
 
+### Temps d'écran par app
+
+- **Page Nuit**, carte « Temps d'écran » : les 5 apps les plus utilisées aujourd'hui, avec une barre mint, orange au-delà d'1 h, rouge au-delà d'1 h 30.
+- **Écran Temps d'écran** (tap sur la carte), sur aujourd'hui ou 7 jours : temps total, ouvertures et notifications, puis classements des apps les plus chronophages, avec le plus de notifications, et les plus ouvertes.
+- Côté iOS, Apple ne donne ces chiffres qu'à une extension **DeviceActivityReport** (`NoctaReport`), qui les affiche elle-même. Ils ne peuvent pas en sortir, même vers Nocta. La page web réserve donc un emplacement où l'app pose la vue native du top 5 (dans le contenu défilant de la WebView, pour qu'elle suive le défilement), et l'analyse est un écran natif. Dans le navigateur, des données de démonstration s'affichent.
+
 ### Apparence
 
 Réglages › Apparence : **Auto** (suit l'iPhone), **Jour** ou **Nuit**. Le choix fait est le réglage par défaut. Si le mode clair/sombre de l'iPhone change (Centre de contrôle, réglage automatique), Nocta suit ce changement jusqu'au prochain choix fait dans Réglages. Couleurs : noir ou blanc, bleu électrique, violet et **vert mint** (systemMint d'Apple).
