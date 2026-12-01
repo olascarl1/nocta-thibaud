@@ -72,11 +72,18 @@ Dans l'app, l'inscription propose **« Connecter Apple Santé »**. Ensuite, la 
 
 1. Installe **Xcode** (gratuit, Mac App Store, Xcode 16 ou plus récent).
 2. Ouvre `ios/Nocta.xcodeproj`.
-3. Dans les réglages du **projet** (pas des cibles), change `NOCTA_BUNDLE_ID` (`com.tonnom.nocta` par défaut) pour un identifiant à toi. L'App Group et l'identifiant du widget en découlent automatiquement.
+3. Dans les réglages du **projet** (pas des cibles), change `NOCTA_BUNDLE_ID` (`com.olascarl1.nocta` actuellement) pour un identifiant à toi. L'App Group et l'identifiant du widget en découlent automatiquement.
 4. Cibles **Nocta** et **NoctaWidgetExtension** → *Signing & Capabilities* → choisis ton équipe (Apple ID).
 5. Choisis un simulateur iPhone et lance (⌘R). Dans le simulateur, ajoute des données de sommeil dans l'app Santé pour tester l'import.
 
-> Cette partie n'a pas encore été compilée pour iPhone : Xcode n'était pas installé quand elle a été écrite. Le Swift passe le typecheck contre le SDK macOS, le regroupement des nuits Santé a été testé, et le projet Xcode a été validé avec `plutil`. Il peut rester de petits ajustements au premier build.
+> Testé avec Xcode 27.2 : l'app et le widget compilent sans avertissement, sont signés avec l'équipe `MZPKPA566T` et tournent sur iPhone 17.
+
+En ligne de commande, avec l'iPhone branché :
+
+```bash
+cd ios
+xcodebuild -project Nocta.xcodeproj -scheme Nocta -destination 'id=<UDID>' -allowProvisioningUpdates build
+```
 
 ## Feuille de route vers l'App Store
 

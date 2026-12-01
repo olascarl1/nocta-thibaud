@@ -5,7 +5,7 @@ import SwiftUI
 enum NoctaShared {
     /// Identifiant de l'App Group, défini une seule fois dans le projet (réglage NOCTA_BUNDLE_ID).
     static var appGroup: String {
-        Bundle.main.object(forInfoDictionaryKey: "NoctaAppGroup") as? String ?? "group.com.tonnom.nocta"
+        Bundle.main.object(forInfoDictionaryKey: "NoctaAppGroup") as? String ?? "group.com.olascarl1.nocta"
     }
 
     static let snapshotKey = "nocta.widget"

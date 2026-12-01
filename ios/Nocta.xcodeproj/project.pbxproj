@@ -250,7 +250,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				NOCTA_BUNDLE_ID = com.tonnom.nocta;
+				NOCTA_BUNDLE_ID = com.olascarl1.nocta;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				DEBUG_INFORMATION_FORMAT = dwarf;
@@ -279,7 +279,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				NOCTA_BUNDLE_ID = com.tonnom.nocta;
+				NOCTA_BUNDLE_ID = com.olascarl1.nocta;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -296,7 +296,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/Nocta.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = MZPKPA566T;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Nocta-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
@@ -326,7 +326,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/Nocta.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = MZPKPA566T;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Nocta-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
@@ -355,7 +355,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/NoctaWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = MZPKPA566T;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/NoctaWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
@@ -379,7 +379,7 @@
 				CODE_SIGN_ENTITLEMENTS = Config/NoctaWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = MZPKPA566T;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/NoctaWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
