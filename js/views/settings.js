@@ -1,0 +1,220 @@
+import { LEVELS, PRESETS, rangeLabel, validCuts, streakThreshold } from '../thresholds.js';
+import { fmtDur, pad, esc, hhmmToMin, fmtClock, fmtNightLabel, dateKey } from '../util.js';
+import { isNative, call } from '../native.js';
+import { reset } from '../storage.js';
+import { defaultSettings } from '../storage.js';
+
+const durToTime = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+
+/** Barre d'aperçu du barème (5 couleurs + plages) */
+export function scalePreview(cuts) {
+  return `<div class="scale">${LEVELS.map((lv, i) => `
+    <div class="scale-seg">
+      <span class="scale-bar" style="background:${lv.color}"></span>
+      <span class="scale-name">${lv.name}</span>
+      <span class="scale-range">${rangeLabel(i, cuts, fmtDur)}</span>
+    </div>`).join('')}</div>`;
+}
+
+export function presetPicker(settings) {
+  return `<div class="presets">${PRESETS.map((p) => `
+    <button class="preset ${settings.preset === p.id ? 'on' : ''}" data-action="set-preset" data-id="${p.id}">
+      <span class="preset-strip">${LEVELS.map((lv) => `<i style="background:${lv.color}"></i>`).join('')}</span>
+      <strong>${p.name}</strong>
+      <span class="muted">${p.desc}</span>
+      <span class="preset-cuts">${p.cuts.map((c) => fmtDur(c)).join(' · ')}</span>
+    </button>`).join('')}
+    <button class="preset ${settings.preset === 'custom' ? 'on' : ''}" data-action="set-preset" data-id="custom">
+      <span class="preset-strip custom"></span>
+      <strong>Sur mesure</strong>
+      <span class="muted">Règle chaque seuil toi-même, au quart d’heure.</span>
+    </button>
+  </div>`;
+}
+
+export function cutsEditor(settings) {
+  return `<div class="cuts">
+    ${[0, 1, 2, 3].map((i) => `
+      <label class="field row">
+        <span><i class="dot" style="background:${LEVELS[i + 1].color}"></i>${LEVELS[i + 1].name} à partir de</span>
+        <input type="time" value="${durToTime(settings.cuts[i])}" step="300" data-change="set-cut" data-i="${i}" aria-label="Seuil ${LEVELS[i + 1].name}">
+      </label>`).join('')}
+    <p class="hint">En dessous de ${fmtDur(settings.cuts[0])}, la nuit est <b style="color:${LEVELS[0].color}">rouge</b>.</p>
+  </div>`;
+}
+
+export function rhythmFields(settings) {
+  // niveau 2 = jaune, 3 = vert, 4 = bleu ; seuil = début du niveau
+  const opts = [2, 3, 4].map((lv) => `<option value="${lv}" ${settings.streakLevel === lv ? 'selected' : ''}>${LEVELS[lv].name}${lv < 4 ? ' ou mieux' : 'es'} (≥ ${fmtDur(settings.cuts[lv - 1])})</option>`);
+  return `
+    <label class="field row"><span>Heure de coucher visée</span>
+      <input type="time" value="${settings.targetBed}" data-change="set-field" data-field="targetBed"></label>
+    <label class="field row"><span>Heure de réveil visée</span>
+      <input type="time" value="${settings.targetWake}" data-change="set-field" data-field="targetWake"></label>
+    <label class="field row"><span>Une série compte les nuits</span>
+      <select data-change="set-field" data-field="streakLevel" data-type="num">${opts.join('')}</select></label>
+    <label class="field"><span>Délai d’endormissement après le dernier usage : <b>${settings.latencyMin} min</b></span>
+      <input type="range" min="0" max="40" step="1" value="${settings.latencyMin}" data-change="set-field" data-field="latencyMin" data-type="num"></label>`;
+}
+
+export function render(ctx) {
+  const { settings, nights } = ctx.state;
+  const n = Object.keys(nights).length;
+  return `
+    <header class="top"><h1>Réglages</h1></header>
+
+    <section class="card">
+      <h2>Profil</h2>
+      <label class="field row"><span>Prénom</span>
+        <input type="text" value="${esc(settings.name)}" placeholder="Ton prénom" data-change="set-field" data-field="name" autocomplete="given-name"></label>
+    </section>
+
+    <section class="card">
+      <h2>Barème des couleurs</h2>
+      <p class="sub">La couleur d’une nuit dépend de sa durée. Le niveau d’une semaine suit sa durée moyenne.</p>
+      ${scalePreview(settings.cuts)}
+      ${presetPicker(settings)}
+      ${cutsEditor(settings)}
+    </section>
+
+    <section class="card">
+      <h2>Objectifs et séries</h2>
+      ${rhythmFields(settings)}
+      <p class="hint">Série actuelle : nuits ≥ ${fmtDur(streakThreshold(settings))} d’affilée.</p>
+    </section>
+
+    <section class="card">
+      <h2>Données</h2>
+      <p class="sub">${n} nuit${n > 1 ? 's' : ''} enregistrée${n > 1 ? 's' : ''}, stockée${n > 1 ? 's' : ''} uniquement sur cet appareil.</p>
+      ${isNative ? `<p class="sub">Source : <b>${{ health: 'Apple Santé', manual: 'saisie manuelle', demo: 'démo' }[settings.source] || settings.source}</b>${settings.lastSync ? ` · dernière synchro ${fmtNightLabel(dateKey(settings.lastSync)).replace(/^\S+ /, '')} à ${fmtClock(settings.lastSync)}` : ''}</p>` : ''}
+      <div class="btn-col">
+        ${isNative ? '<button class="btn primary" data-action="health-sync">Synchroniser avec Apple Santé</button>' : ''}
+        <button class="btn" data-action="edit">Ajouter une nuit à la main</button>
+        <button class="btn" data-action="reload-demo">Recharger 12 semaines de démo</button>
+        <button class="btn" data-action="export">Exporter en JSON</button>
+        <label class="btn">Importer un JSON<input type="file" accept="application/json" data-change="import" hidden></label>
+        <button class="btn" data-action="replay-onboarding">Revoir l’introduction</button>
+        <button class="btn danger" data-action="wipe">Tout effacer</button>
+      </div>
+    </section>
+
+    <section class="card about">
+      <h2>Détection automatique</h2>
+      <p class="sub">Nocta regroupe les activations du téléphone en sessions. La plus longue période sans activité dans la nuit est ton sommeil. Un coup d’œil de moins de 5 min entre minuit et 6h30 compte comme un micro-réveil, pas comme un lever. ${isNative ? 'Dans cette app, la source principale est Apple Santé : les phases de sommeil de l’Apple Watch, ou à défaut le temps « Au lit » du programme Sommeil, moins ton délai d’endormissement.' : 'Dans l’app iOS, la source principale sera Apple Santé, avec ton autorisation.'}</p>
+    </section>`;
+}
+
+function changed(ctx) {
+  ctx.persist();
+  ctx.render();
+}
+
+export const actions = {
+  'set-preset': (el, ctx) => {
+    const s = ctx.state.settings;
+    s.preset = el.dataset.id;
+    const p = PRESETS.find((x) => x.id === el.dataset.id);
+    if (p) s.cuts = [...p.cuts];
+    changed(ctx);
+  },
+  'set-cut': (el, ctx) => {
+    const s = ctx.state.settings;
+    if (!el.value) return;
+    const next = [...s.cuts];
+    next[+el.dataset.i] = hhmmToMin(el.value);
+    if (!validCuts(next)) {
+      el.setCustomValidity('Chaque seuil doit être supérieur au précédent');
+      el.reportValidity();
+      return;
+    }
+    el.setCustomValidity('');
+    s.cuts = next;
+    s.preset = PRESETS.find((p) => p.cuts.join() === next.join())?.id || 'custom';
+    changed(ctx);
+  },
+  'set-field': (el, ctx) => {
+    const s = ctx.state.settings;
+    const f = el.dataset.field;
+    const v = el.dataset.type === 'num' ? Number(el.value) : el.value;
+    if (f === 'latencyMin') {
+      // On recalcule les nuits détectées automatiquement avec la nouvelle latence
+      const delta = v - s.latencyMin;
+      for (const n of Object.values(ctx.state.nights)) {
+        if (n.source !== 'auto') continue;
+        n.sleep += delta * 60_000;
+        n.duration -= delta;
+      }
+    }
+    if ((f === 'targetBed' || f === 'targetWake') && !v) return;
+    s[f] = v;
+    changed(ctx);
+  },
+  'reload-demo': (el, ctx) => {
+    if (!confirm('Remplacer les nuits actuelles par 12 semaines de données simulées ?')) return;
+    ctx.loadDemo();
+    changed(ctx);
+  },
+  'health-sync': async (el, ctx) => {
+    const s = ctx.state.settings;
+    const hasDemo = Object.values(ctx.state.nights).some((n) => n.source === 'auto');
+    if (s.source === 'demo' && hasDemo && confirm('Retirer les nuits simulées avant d’importer celles de Santé ?')) {
+      for (const [k, n] of Object.entries(ctx.state.nights)) if (n.source === 'auto') delete ctx.state.nights[k];
+      ctx.state.events = {};
+    }
+    el.disabled = true;
+    el.textContent = 'Synchronisation…';
+    try {
+      const r = await ctx.syncHealth(90);
+      s.source = 'health';
+      ctx.persist();
+      ctx.render();
+      alert(r.found ? `${r.added} nuit${r.added > 1 ? 's' : ''} ajoutée${r.added > 1 ? 's' : ''}, ${r.updated} mise${r.updated > 1 ? 's' : ''} à jour.` : 'Aucune nuit trouvée dans Santé. Vérifie l’accès dans Réglages › Santé › Accès aux données › Nocta.');
+    } catch (err) {
+      alert(`Synchronisation impossible : ${err.message}`);
+      ctx.render();
+    }
+  },
+  export: (el, ctx) => {
+    const { settings, nights } = ctx.state;
+    const text = JSON.stringify({ app: 'nocta', version: 1, settings, nights }, null, 2);
+    const name = `nocta-${new Date().toISOString().slice(0, 10)}.json`;
+    if (isNative) {
+      call('shareFile', { name, text }).catch((err) => alert(err.message));
+      return;
+    }
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  },
+  import: async (el, ctx) => {
+    const file = el.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.app !== 'nocta' || typeof data.nights !== 'object') throw new Error();
+      ctx.state.nights = data.nights;
+      ctx.state.events = {};
+      if (data.settings) ctx.state.settings = { ...defaultSettings(), ...data.settings, onboarded: true };
+      changed(ctx);
+    } catch {
+      alert('Ce fichier n’est pas un export Nocta valide.');
+    }
+  },
+  'replay-onboarding': (el, ctx) => {
+    ctx.state.settings.onboarded = false;
+    ctx.state.ui.ob.step = 0;
+    changed(ctx);
+  },
+  wipe: (el, ctx) => {
+    if (!confirm('Effacer définitivement toutes les nuits et réglages de cet appareil ? Cette action est irréversible.')) return;
+    reset();
+    ctx.state.settings = defaultSettings();
+    ctx.state.nights = {};
+    ctx.state.events = {};
+    ctx.state.ui.ob.step = 0;
+    ctx.render();
+  },
+};

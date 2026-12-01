@@ -1,0 +1,157 @@
+// Affiche la web app (copiée dans le bundle sous « web/ ») dans une WKWebView.
+// Les fichiers sont servis via le schéma nocta:// pour que les modules ES
+// se chargent comme sur un vrai serveur.
+import SwiftUI
+import WebKit
+#if canImport(UIKit)
+import UIKit
+#endif
+
+enum WebApp {
+    static let scheme = "nocta"
+    static let startURL = URL(string: "nocta://app/index.html")!
+    static var root: URL { Bundle.main.resourceURL!.appendingPathComponent("web", isDirectory: true) }
+
+    static func makeWebView(coordinator: WebAppCoordinator) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(BundleSchemeHandler(root: root), forURLScheme: scheme)
+
+        let ucc = config.userContentController
+        ucc.addScriptMessageHandler(coordinator.bridge, contentWorld: .page, name: "nocta")
+        // État sauvegardé côté natif : filet de sécurité si le stockage web est vidé
+        if let state = StateStore.load() {
+            let js = "window.__noctaState = \(state);"
+            ucc.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.uiDelegate = coordinator
+        webView.navigationDelegate = coordinator
+        coordinator.webView = webView
+        #if os(iOS)
+        webView.isOpaque = false
+        webView.backgroundColor = .black
+        webView.scrollView.backgroundColor = .black
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        #endif
+        #if DEBUG
+        if #available(iOS 16.4, macOS 13.3, *) { webView.isInspectable = true } // Safari > Développement
+        #endif
+        webView.load(URLRequest(url: startURL))
+        return webView
+    }
+}
+
+#if os(iOS)
+struct WebAppView: UIViewRepresentable {
+    func makeCoordinator() -> WebAppCoordinator { WebAppCoordinator() }
+    func makeUIView(context: Context) -> WKWebView { WebApp.makeWebView(coordinator: context.coordinator) }
+    func updateUIView(_ webView: WKWebView, context: Context) {}
+}
+#else
+struct WebAppView: NSViewRepresentable {
+    func makeCoordinator() -> WebAppCoordinator { WebAppCoordinator() }
+    func makeNSView(context: Context) -> WKWebView { WebApp.makeWebView(coordinator: context.coordinator) }
+    func updateNSView(_ webView: WKWebView, context: Context) {}
+}
+#endif
+
+/// Sert les fichiers de la web app depuis le bundle.
+final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
+    let root: URL
+    init(root: URL) { self.root = root.standardizedFileURL }
+
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        guard let url = task.request.url else { return }
+        var path = url.path
+        if path.isEmpty || path == "/" { path = "/index.html" }
+        let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
+        guard file.path.hasPrefix(root.path), let data = try? Data(contentsOf: file) else {
+            let notFound = HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: nil)!
+            task.didReceive(notFound)
+            task.didReceive(Data())
+            task.didFinish()
+            return
+        }
+        let headers = [
+            "Content-Type": Self.mime(file.pathExtension),
+            "Content-Length": "\(data.count)",
+            "Cache-Control": "no-cache",
+        ]
+        task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers)!)
+        task.didReceive(data)
+        task.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+
+    static func mime(_ ext: String) -> String {
+        switch ext.lowercased() {
+        case "html": return "text/html; charset=utf-8"
+        case "js": return "text/javascript; charset=utf-8"
+        case "css": return "text/css; charset=utf-8"
+        case "json", "webmanifest": return "application/json"
+        case "svg": return "image/svg+xml"
+        case "png": return "image/png"
+        default: return "application/octet-stream"
+        }
+    }
+}
+
+/// Délégué de la WebView : boîtes de dialogue JS (confirm/alert), feuille de partage.
+final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
+    let bridge = NativeBridge()
+    weak var webView: WKWebView?
+
+    override init() {
+        super.init()
+        bridge.coordinator = self
+    }
+
+    #if os(iOS)
+    private var presenter: UIViewController? {
+        var vc = webView?.window?.rootViewController
+        while let next = vc?.presentedViewController { vc = next }
+        return vc
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+        guard let presenter else { return completionHandler() }
+        presenter.present(alert, animated: true)
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in completionHandler(false) })
+        alert.addAction(UIAlertAction(title: "Confirmer", style: .destructive) { _ in completionHandler(true) })
+        guard let presenter else { return completionHandler(false) }
+        presenter.present(alert, animated: true)
+    }
+
+    /// Partage un fichier (export JSON) via la feuille de partage iOS.
+    func share(fileURL: URL) {
+        guard let presenter, let view = webView else { return }
+        let sheet = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = view
+        presenter.present(sheet, animated: true)
+    }
+    #else
+    func share(fileURL: URL) {}
+    #endif
+
+    // Les liens externes s'ouvrent dans Safari, pas dans l'app
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = action.request.url, url.scheme != WebApp.scheme, url.scheme != "about", url.scheme != "blob" else {
+            return decisionHandler(.allow)
+        }
+        #if os(iOS)
+        UIApplication.shared.open(url)
+        #endif
+        decisionHandler(.cancel)
+    }
+}

@@ -1,0 +1,433 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4A916B97D5FD99233C642BB1 /* NoctaWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D79352C2F21011A13CB4C98D /* NoctaWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1ED9644BE150A2EEFA4E2BF1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4E462C81078D21E0BA8C3578 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1C6A03E89FDF84486D2977FB;
+			remoteInfo = NoctaWidgetExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0985749ACF47BC833123ECF3 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4A916B97D5FD99233C642BB1 /* NoctaWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		07A1A493404C51B7C7250B55 /* Nocta.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nocta.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D79352C2F21011A13CB4C98D /* NoctaWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NoctaWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		456783CE68FD6F57D6ECB0E2 /* Nocta */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Nocta; sourceTree = "<group>"; };
+		F301452DF11EA4D2640E768F /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		E76100D556256DB17BA2DE08 /* NoctaWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; path = NoctaWidget; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA3857BD32A5219AFFA290E9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F81F13AC9ED3E66875678E66 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E77A12A38E34E2074A412697 = {
+			isa = PBXGroup;
+			children = (
+				456783CE68FD6F57D6ECB0E2 /* Nocta */,
+				E76100D556256DB17BA2DE08 /* NoctaWidget */,
+				F301452DF11EA4D2640E768F /* Shared */,
+				FC576695204CE2C1EE319CFA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		FC576695204CE2C1EE319CFA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				07A1A493404C51B7C7250B55 /* Nocta.app */,
+				D79352C2F21011A13CB4C98D /* NoctaWidgetExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B00F8C0E79DF1CBDCD50AC54 /* Nocta */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1BC5E0AA78A4A842DEB9298 /* Build configuration list for PBXNativeTarget "Nocta" */;
+			buildPhases = (
+				29C25F27C1A51022E868AE41 /* Sources */,
+				AA3857BD32A5219AFFA290E9 /* Frameworks */,
+				8177403FB3DB17A14EE298D5 /* Resources */,
+				B53B79DAEBCE791A70496395 /* Copy web app */,
+				0985749ACF47BC833123ECF3 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				69D64F6FE0F170CCD50CAEB7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				456783CE68FD6F57D6ECB0E2 /* Nocta */,
+				F301452DF11EA4D2640E768F /* Shared */,
+			);
+			name = Nocta;
+			packageProductDependencies = (
+			);
+			productName = Nocta;
+			productReference = 07A1A493404C51B7C7250B55 /* Nocta.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1C6A03E89FDF84486D2977FB /* NoctaWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 27AC97E3953747A378B5CADB /* Build configuration list for PBXNativeTarget "NoctaWidgetExtension" */;
+			buildPhases = (
+				7B8B766187D18D84EC1033B3 /* Sources */,
+				F81F13AC9ED3E66875678E66 /* Frameworks */,
+				4182F1275E55B4E82C170D64 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E76100D556256DB17BA2DE08 /* NoctaWidget */,
+				F301452DF11EA4D2640E768F /* Shared */,
+			);
+			name = NoctaWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = NoctaWidgetExtension;
+			productReference = D79352C2F21011A13CB4C98D /* NoctaWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4E462C81078D21E0BA8C3578 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					B00F8C0E79DF1CBDCD50AC54 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					1C6A03E89FDF84486D2977FB = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = B8E6D370086C9478B4B978BB /* Build configuration list for PBXProject "Nocta" */;
+			developmentRegion = fr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				fr,
+				Base,
+			);
+			mainGroup = E77A12A38E34E2074A412697;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FC576695204CE2C1EE319CFA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B00F8C0E79DF1CBDCD50AC54 /* Nocta */,
+				1C6A03E89FDF84486D2977FB /* NoctaWidgetExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8177403FB3DB17A14EE298D5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4182F1275E55B4E82C170D64 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		B53B79DAEBCE791A70496395 /* Copy web app */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy web app";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n# Copie la web app (dossier parent) dans le bundle, sous web/\nWEB=\"${SRCROOT}/..\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nrm -rf \"$DEST\"\nmkdir -p \"$DEST\"\ncp \"$WEB/index.html\" \"$WEB/manifest.webmanifest\" \"$DEST/\"\ncp -R \"$WEB/css\" \"$WEB/js\" \"$WEB/icons\" \"$DEST/\"\nfind \"$DEST\" -name .DS_Store -delete\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		29C25F27C1A51022E868AE41 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B8B766187D18D84EC1033B3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		69D64F6FE0F170CCD50CAEB7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1C6A03E89FDF84486D2977FB /* NoctaWidgetExtension */;
+			targetProxy = 1ED9644BE150A2EEFA4E2BF1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0D3BF6A9DD39D2C7D31AA520 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				NOCTA_BUNDLE_ID = com.tonnom.nocta;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		6D8F236ADFC1BE73F41481C8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				NOCTA_BUNDLE_ID = com.tonnom.nocta;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		69493D2A4E973C6C4A6408DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Nocta.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Nocta-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Nocta lit tes données de sommeil (heure de coucher, d’endormissement et de réveil) pour colorer tes nuits et calculer tes statistiques. Elles restent sur ton iPhone.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NOCTA_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		175ECB1275F44ECAB05FA192 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Nocta.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Nocta-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Nocta lit tes données de sommeil (heure de coucher, d’endormissement et de réveil) pour colorer tes nuits et calculer tes statistiques. Elles restent sur ton iPhone.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NOCTA_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		2BECF4BEE4D42CAA8EF22A24 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/NoctaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/NoctaWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NOCTA_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		999F87CAA4BC5FB876A048CE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/NoctaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/NoctaWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Nocta;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(NOCTA_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B8E6D370086C9478B4B978BB /* Build configuration list for PBXProject "Nocta" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0D3BF6A9DD39D2C7D31AA520 /* Debug */,
+				6D8F236ADFC1BE73F41481C8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C1BC5E0AA78A4A842DEB9298 /* Build configuration list for PBXNativeTarget "Nocta" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				69493D2A4E973C6C4A6408DC /* Debug */,
+				175ECB1275F44ECAB05FA192 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		27AC97E3953747A378B5CADB /* Build configuration list for PBXNativeTarget "NoctaWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2BECF4BEE4D42CAA8EF22A24 /* Debug */,
+				999F87CAA4BC5FB876A048CE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4E462C81078D21E0BA8C3578 /* Project object */;
+}
