@@ -2,7 +2,7 @@ import { esc, fmtClock, fmtNightLabel, lastNightKey, dateKey, dowMon, DOW_LETTER
 import {
   MODES, TYPES, PAUSE_MIN, OPEN_MIN, MAX_EXCEPTIONS, templates, newRule, ruleType, nextStart,
   pausedUntil, status, ruleState, blockEnd, isLocked, exceptionsLeft, unlockLabel, ruleSummary, pickedLabel, hasApps,
-  validate, sobriety, nightKeyOf,
+  validate, sobriety,
 } from '../filters.js';
 import { isNative, call, pushFilters } from '../native.js';
 
@@ -84,7 +84,7 @@ function ruleCard(state, f) {
   </article>`;
 }
 
-/** Carte sobriété (pages Nuit et Filtres) : un tap ouvre la fiche détaillée */
+/** Carte sobriété (en bas de la page Nuit) : un tap ouvre la fiche détaillée */
 export function sobrietyCard(state, key) {
   const s = sobriety(state, key);
   if (!s) {
@@ -125,8 +125,6 @@ function permissionCard(state) {
 export function render(ctx) {
   const { state } = ctx;
   const rules = state.filters || [];
-  const key = lastNightKey();
-  const sobKey = state.nights[key] || sobriety(state, key) ? key : nightKeyOf(Date.now());
   const activeCount = rules.filter((f) => ['active', 'armed'].includes(status(state, f))).length;
   return `
     <header class="top filters-top">
@@ -134,7 +132,6 @@ export function render(ctx) {
       <button class="icon-btn mint" data-action="filter-new" aria-label="Nouvelle règle"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     </header>
     ${permissionCard(state)}
-    ${sobrietyCard(state, sobKey)}
 
     ${rules.length ? rules.map((f) => ruleCard(state, f)).join('') : `
       <section class="card">

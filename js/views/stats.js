@@ -40,9 +40,10 @@ function firstNightKey(nights) {
 
 const diffDays = (a, b) => Math.round((parseKey(b) - parseKey(a)) / DAY);
 
-/** Plage choisie dans le menu (« Tout » = depuis la première nuit enregistrée) */
-function rangeOf(state) {
-  const r = RANGES.find((x) => x.id === String(state.ui.statsRange)) || RANGES[1];
+/** Plage d'une carte : son propre menu s'il a été changé, sinon celui du haut (« Tout » = depuis la première nuit) */
+function rangeOf(state, card) {
+  const id = String(state.ui.cardRange?.[card] ?? state.ui.statsRange);
+  const r = RANGES.find((x) => x.id === id) || RANGES[1];
   const end = lastNightKey();
   const first = firstNightKey(state.nights) || end;
   return { ...r, days: r.days ?? Math.max(7, diffDays(first, end) + 1), end, first };
@@ -50,7 +51,7 @@ function rangeOf(state) {
 
 /** Période affichée par une carte : la plage choisie, reculée de `off` fois sa longueur (glissement). */
 function periodOf(state, card) {
-  const r = rangeOf(state);
+  const r = rangeOf(state, card);
   const off = r.id === 'all' ? 0 : state.ui.statsOffset?.[card] || 0;
   const days = card === 'weeks' && r.days <= 90 ? WEEKS_WINDOW : r.days;
   const end = addDays(r.end, -off * days);
@@ -73,13 +74,18 @@ function periodLabel(p, card) {
   return `${fmtDay(p.start, showYear && p.start.slice(0, 4) !== p.end.slice(0, 4))} – ${fmtDay(p.end, showYear)}`;
 }
 
-/** Libellé de période + flèches (les mêmes que le glissement) */
+/** Flèches + libellé de période. Le libellé est un petit menu : la plage de cette carte seulement. */
 function nav(p, card) {
   const arrows = p.canPrev || p.canNext;
   const btn = (dir, ok, label, d) => `<button class="per-btn" data-action="stats-shift" data-card="${card}" data-dir="${dir}" ${ok ? '' : 'disabled'} aria-label="${label}">${CHEVRON(d)}</button>`;
   return `<div class="per-nav">
     ${arrows ? btn(1, p.canPrev, 'Période précédente', 'M10 3.5 5.5 8l4.5 4.5') : ''}
-    <span class="per-label">${periodLabel(p, card)}</span>
+    <label class="per-pick">
+      <span class="per-label">${periodLabel(p, card)}</span>${CHEVRON('M4.5 6.5 8 10l3.5-3.5')}
+      <select data-change="stats-card-range" data-card="${card}" aria-label="Période de cette carte">
+        ${RANGES.map((r) => `<option value="${r.id}" ${r.id === p.r.id ? 'selected' : ''}>${r.label}</option>`).join('')}
+      </select>
+    </label>
     ${arrows ? btn(-1, p.canNext, 'Période suivante', 'M6 3.5 10.5 8 6 12.5') : ''}
   </div>`;
 }
@@ -121,7 +127,11 @@ const CARDS = {
         ${kpi('Coucher moyen', minToClock(s.avgBed), `±${Math.round(s.bedStd)} min`)}
         ${kpi('Réveil moyen', minToClock(s.avgWake), `±${Math.round(s.wakeStd)} min`)}
         ${kpi('Score de nuit', `${Math.round(list.reduce((a, n) => a + nightScore(ctx.state, n.key).score, 0) / list.length)}<small>/100</small>`, 'sommeil 70 % · sobriété 30 %')}
-        ${kpi('Sobriété numérique', sb ? `${sb.score}<small>/100</small>` : '—', sb ? `${sb.minutes ?? '—'} min d’écran/nuit · ${sb.pauses + sb.exceptions} écart${sb.pauses + sb.exceptions > 1 ? 's' : ''}` : 'non mesurée')}
+        <button class="kpi kpi-link" data-action="sobriety-open" data-key="${p.end}" aria-label="Sobriété numérique : voir le détail">
+          <span class="eyebrow">Sobriété numérique <span class="chev">›</span></span>
+          <b class="num">${sb ? `${sb.score}<small>/100</small>` : '—'}</b>
+          <span class="meta">${sb ? `${sb.minutes ?? '—'} min d’écran/nuit · ${sb.pauses + sb.exceptions} écart${sb.pauses + sb.exceptions > 1 ? 's' : ''}` : 'non mesurée'}</span>
+        </button>
       </div>`;
     }
     return `<section class="kpi-group swipe" data-swipe="kpis">
@@ -266,39 +276,48 @@ function shift(ctx, card, dir) {
 }
 
 // ---------------------------------------------------------------------------
-// Glissement au doigt : vers la droite = période précédente, vers la gauche = suivante
+// Glissement au doigt : vers la droite = période précédente, vers la gauche = suivante.
+// Événements tactiles (et non « pointer ») : dans la WebView iOS, un geste un peu
+// en diagonale déclenchait le défilement et annulait le glissement.
 
 const SWIPE_MIN = 50;
 let drag = null;
 let swallowClick = false;
 
-document.addEventListener('pointerdown', (e) => {
-  swallowClick = false; // nouveau toucher : seul le clic qui suit un glissement est ignoré
-  if (e.pointerType === 'mouse' || !current || current.state.view !== 'stats') return;
-  const el = e.target.closest('[data-swipe]');
-  if (!el || e.target.closest('button, select, input, a')) return;
-  drag = { el, card: el.dataset.swipe, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, axis: null };
-});
+function canGo(card, dx) {
+  const p = periodOf(current.state, card);
+  return dx > 0 ? p.canPrev : p.canNext;
+}
 
-document.addEventListener('pointermove', (e) => {
-  if (!drag || e.pointerId !== drag.id) return;
-  const dx = e.clientX - drag.x;
-  const dy = e.clientY - drag.y;
+document.addEventListener('touchstart', (e) => {
+  swallowClick = false; // nouveau toucher : seul le clic qui suit un glissement est ignoré
+  if (!current || current.state.view !== 'stats' || e.touches.length !== 1) return;
+  const el = e.target.closest('[data-swipe]');
+  if (!el || e.target.closest('select, input, .per-btn')) return;
+  const t = e.touches[0];
+  drag = { el, card: el.dataset.swipe, x: t.clientX, y: t.clientY, dx: 0, axis: null };
+}, { passive: true });
+
+document.addEventListener('touchmove', (e) => {
+  if (!drag) return;
+  const t = e.touches[0];
+  const dx = t.clientX - drag.x;
+  const dy = t.clientY - drag.y;
   if (!drag.axis) {
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-    drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    drag.axis = Math.abs(dx) > Math.abs(dy) * 0.8 ? 'x' : 'y';
   }
   if (drag.axis !== 'x') return;
+  if (e.cancelable) e.preventDefault(); // la page ne défile pas pendant le glissement
   drag.dx = dx;
-  const p = periodOf(current.state, drag.card);
-  const free = dx > 0 ? p.canPrev : p.canNext;
   drag.el.style.transition = 'none';
-  drag.el.style.transform = `translateX(${dx * (free ? 0.45 : 0.12)}px)`; // résistance s'il n'y a rien de ce côté
-  document.getElementById('tip').hidden = true;
-});
+  drag.el.style.transform = `translateX(${dx * (canGo(drag.card, dx) ? 0.45 : 0.12)}px)`; // résistance s'il n'y a rien de ce côté
+  const tip = document.getElementById('tip');
+  if (tip) tip.hidden = true;
+}, { passive: false });
 
-function release(e, cancelled) {
-  if (!drag || e.pointerId !== drag.id) return;
+function release(cancelled) {
+  if (!drag) return;
   const { el, card, dx, axis } = drag;
   drag = null;
   el.style.transition = '';
@@ -308,8 +327,8 @@ function release(e, cancelled) {
   setTimeout(() => { swallowClick = false; }, 350);
   if (Math.abs(dx) >= SWIPE_MIN) shift(current, card, dx > 0 ? 1 : -1);
 }
-document.addEventListener('pointerup', (e) => release(e, false));
-document.addEventListener('pointercancel', (e) => release(e, true));
+document.addEventListener('touchend', () => release(false));
+document.addEventListener('touchcancel', () => release(true));
 document.addEventListener('click', (e) => {
   if (!swallowClick || !e.target.closest?.('[data-swipe]')) return;
   swallowClick = false;
@@ -321,7 +340,20 @@ export const actions = {
   'stats-range': (el, ctx) => {
     ctx.state.ui.statsRange = el.value ?? el.dataset.r;
     ctx.state.ui.statsOffset = {};
+    ctx.state.ui.cardRange = {}; // le menu du haut s'applique à toutes les cartes
     ctx.render();
+  },
+  'stats-card-range': (el, ctx) => {
+    const card = el.dataset.card;
+    ctx.state.ui.cardRange = { ...ctx.state.ui.cardRange, [card]: el.value };
+    ctx.state.ui.statsOffset = { ...ctx.state.ui.statsOffset, [card]: 0 };
+    const old = document.querySelector(`[data-swipe="${card}"]`);
+    if (!old) return ctx.render();
+    const tpl = document.createElement('template');
+    tpl.innerHTML = CARDS[card](ctx).trim();
+    const fresh = tpl.content.firstElementChild;
+    if (old.open) fresh.open = true;
+    old.replaceWith(fresh);
   },
   'stats-shift': (el, ctx) => shift(ctx, el.dataset.card, Number(el.dataset.dir)),
 };

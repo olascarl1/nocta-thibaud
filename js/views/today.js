@@ -188,8 +188,6 @@ export function render(ctx) {
       <div class="key">${n.source === 'health' ? '' : '<span><i class="k-tick"></i>Utilisation</span>'}<span><i class="k-lat"></i>Endormissement</span><span><i class="k-sleep"></i>Sommeil</span><span><i class="k-wake"></i>${n.source === 'health' ? 'Réveil nocturne' : 'Coup d’œil'}</span></div>
     </section>` : ''}
 
-    ${sobrietyCard(state, key)}
-
     ${screenCard(state)}
 
     <section class="card">
@@ -203,7 +201,8 @@ export function render(ctx) {
       <span class="eyebrow">Conseil</span>
       <b>${tip.title}</b>
       <span class="meta">Voir les stats →</span>
-    </button>`;
+    </button>
+    ${sobrietyCard(state, key)}`;
 }
 
 export const actions = {

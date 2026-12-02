@@ -52,7 +52,7 @@ export const usageColor = (min) => (min > 90 ? '#FF4D5E' : min > 60 ? '#FF9F43' 
 function appRow(a, value, max, label, color) {
   return `<div class="ua-row">
     <div class="ua-top"><span class="ua-ic" style="background:${a.color}">${esc(a.name[0])}</span><span class="ua-name">${esc(a.name)}</span><b class="num">${label}</b></div>
-    <div class="ua-track"><i style="width:${Math.max(3, (100 * value) / (max || 1))}%;background:${color}"></i></div>
+    <div class="ua-track"><i style="width:${Math.max(3, (100 * value) / (max || 1))}%;--c:${color}"></i></div>
   </div>`;
 }
 
@@ -76,7 +76,7 @@ export function screenCardBody(state) {
 
 export function screenCard(state) {
   const total = isNative ? null : demoUsage(1).total;
-  return `<section class="card screen-card">
+  return `<section class="card screen-card glass">
     <button class="card-head as-link" data-action="screen-open">
       <h2>Temps d’écran</h2><span class="muted">Aujourd’hui${total ? ` · ${fmtMin(total)}` : ''} <span class="chev">›</span></span>
     </button>
@@ -91,7 +91,7 @@ export function screenCard(state) {
 
 function ranking(title, icon, apps, key, label, color) {
   const top = [...apps].filter((a) => a[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, 5);
-  return `<section class="card">
+  return `<section class="card glass">
     <div class="card-head"><h2><span class="rk-ic">${icon}</span>${title}</h2></div>
     <div class="ua-list">${top.map((a) => appRow(a, a[key], top[0][key], label(a), color(a))).join('')}</div>
   </section>`;
@@ -106,17 +106,17 @@ export function render(ctx) {
     <header class="top screen-top">
       <div><button class="link back" data-action="go" data-view="today">‹ Nuit</button><h1>Temps d’écran</h1></div>
     </header>
-    <div class="segmented two" role="tablist">
+    <div class="segmented two glass-seg" role="tablist">
       <button class="${days === 1 ? 'on' : ''}" data-action="screen-range" data-d="1">Aujourd’hui</button>
       <button class="${days === 7 ? 'on' : ''}" data-action="screen-range" data-d="7">7 jours</button>
     </div>
     <div class="kpis three">
-      <div class="kpi tint-mint"><span class="eyebrow">Temps</span><b class="num">${fmtMin(per(u.total))}</b><span class="meta">${sub}</span></div>
-      <div class="kpi tint-blue"><span class="eyebrow">Ouvertures</span><b class="num">${per(u.pickups)}</b><span class="meta">${sub}</span></div>
-      <div class="kpi tint-violet"><span class="eyebrow">Notifs</span><b class="num">${per(u.notifications)}</b><span class="meta">${sub}</span></div>
+      <div class="kpi glass tint-mint"><span class="eyebrow">Temps</span><b class="num">${fmtMin(per(u.total))}</b><span class="meta">${sub}</span></div>
+      <div class="kpi glass tint-blue"><span class="eyebrow">Ouvertures</span><b class="num">${per(u.pickups)}</b><span class="meta">${sub}</span></div>
+      <div class="kpi glass tint-violet"><span class="eyebrow">Notifs</span><b class="num">${per(u.notifications)}</b><span class="meta">${sub}</span></div>
     </div>
     ${ranking('Les plus chronophages', '⏳', u.apps, 'minutes', (a) => fmtMin(a.minutes), (a) => usageColor(a.minutes / days))}
-    ${ranking('Le plus de notifications', '🔔', u.apps, 'notifications', (a) => `${a.notifications}`, () => 'rgba(139, 92, 246, .4)')}
+    ${ranking('Le plus de notifications', '🔔', u.apps, 'notifications', (a) => `${a.notifications}`, () => 'rgba(139, 92, 246, .6)')}
     ${ranking('Les plus ouvertes', '👆', u.apps, 'pickups', (a) => `${a.pickups}×`, () => '#2F6BFF')}
     <p class="hint pad">${isNative ? '' : 'Données de démonstration. Dans l’app iPhone, ces chiffres viennent de Temps d’écran et ne quittent jamais l’appareil.'}</p>`;
 }

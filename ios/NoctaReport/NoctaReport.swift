@@ -133,11 +133,15 @@ struct UsageRow: View {
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.secondary.opacity(0.15))
-                    Capsule().fill(color).frame(width: max(6, geo.size.width * value / max(maxValue, 1)))
+                    Capsule().fill(.primary.opacity(0.08))
+                    // Barre en dégradé translucide, avec un léger halo de sa couleur
+                    Capsule()
+                        .fill(LinearGradient(colors: [color.opacity(0.3), color], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: max(8, geo.size.width * value / max(maxValue, 1)))
+                        .shadow(color: color.opacity(0.45), radius: 6)
                 }
             }
-            .frame(height: 6)
+            .frame(height: 8)
         }
     }
 }
@@ -168,7 +172,7 @@ struct DetailsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     Tile(title: "Temps d’écran", value: formatDuration(data.total / Double(data.days)), sub: data.days > 1 ? "par jour" : "aujourd’hui", color: Palette.mint)
                     Tile(title: "Ouvertures", value: "\(data.pickups / data.days)", sub: data.days > 1 ? "par jour" : "aujourd’hui", color: Palette.blue)
@@ -177,16 +181,69 @@ struct DetailsView: View {
                 Ranking(title: "Les plus chronophages", icon: "hourglass", apps: data.apps, value: { $0.duration },
                         label: { formatDuration($0.duration) }, color: { Palette.forDuration($0.duration / Double(data.days)) })
                 Ranking(title: "Le plus de notifications", icon: "bell.badge", apps: data.apps, value: { Double($0.notifications) },
-                        label: { "\($0.notifications)" }, color: { _ in Palette.violet.opacity(0.4) }) // atténué : moins vif
+                        label: { "\($0.notifications)" }, color: { _ in Palette.violet.opacity(0.6) }) // atténué : moins vif
                 Ranking(title: "Les plus ouvertes", icon: "hand.tap", apps: data.apps, value: { Double($0.pickups) },
                         label: { "\($0.pickups)×" }, color: { _ in Palette.blue })
                 Text("Données de Temps d’écran, lues sur ton iPhone. Elles ne quittent jamais l’appareil.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 16)
+            .padding(.top, 4)
             .padding(.bottom, 30)
         }
+        .background(GlowBackground())
     }
+}
+
+/// Halo de fond : violet, bleu et mint qui se fondent derrière les cartes en verre
+struct GlowBackground: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = max(geo.size.height, 600)
+            ZStack {
+                Color(uiColor: .systemBackground)
+                blob(Palette.violet, 0.45, w * 0.9, CGPoint(x: w * 0.85, y: h * 0.04))
+                blob(Palette.blue, 0.35, w * 0.8, CGPoint(x: w * 0.05, y: h * 0.25))
+                blob(Palette.mint, 0.22, w * 0.9, CGPoint(x: w * 0.6, y: h * 0.62))
+                blob(Palette.violet, 0.25, w * 0.8, CGPoint(x: w * 0.1, y: h * 0.95))
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    private func blob(_ c: Color, _ opacity: Double, _ size: CGFloat, _ at: CGPoint) -> some View {
+        Circle()
+            .fill(RadialGradient(colors: [c.opacity(opacity), c.opacity(0)], center: .center, startRadius: 0, endRadius: size / 2))
+            .frame(width: size, height: size)
+            .position(at)
+    }
+}
+
+/// Carte en verre dépoli : matière translucide, liseré clair, teinte optionnelle en haut
+struct Glass: ViewModifier {
+    var radius: CGFloat = 22
+    var tint: Color? = nil
+    func body(content: Content) -> some View {
+        content
+            .background {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay {
+                        if let tint {
+                            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                                .fill(LinearGradient(colors: [tint.opacity(0.28), tint.opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        }
+                    }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            }
+    }
+}
+
+extension View {
+    func glass(radius: CGFloat = 22, tint: Color? = nil) -> some View { modifier(Glass(radius: radius, tint: tint)) }
 }
 
 struct Tile: View {
@@ -199,7 +256,7 @@ struct Tile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16).fill(color.opacity(0.14)))
+        .glass(radius: 18, tint: color)
     }
 }
 
@@ -222,6 +279,7 @@ struct Ranking: View {
             }
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 20).fill(.secondary.opacity(0.08)))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass()
     }
 }
