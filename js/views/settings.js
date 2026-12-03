@@ -1,5 +1,6 @@
 import { LEVELS, PRESETS, rangeLabel, validCuts, streakThreshold } from '../thresholds.js';
-import { fmtDur, pad, esc, hhmmToMin, fmtClock, fmtNightLabel, dateKey } from '../util.js';
+import { fmtDur, pad, esc, hhmmToMin, fmtClock, fmtNightLabel, dateKey, setNames } from '../util.js';
+import { setLang, lang } from '../i18n.js';
 import { isNative, call } from '../native.js';
 import { isLocked } from '../filters.js';
 import { chooseTheme, effectiveTheme, getSystemScheme } from '../theme.js';
@@ -179,11 +180,14 @@ function saved(ctx) {
 
 export const actions = {
   'set-theme': (el, ctx) => { chooseTheme(ctx.state.settings, el.dataset.theme); changed(ctx); },
-  // Changement de langue : on recharge pour que tous les textes repartent dans la bonne langue
+  // Changement de langue sur place : pas de rechargement, donc pas de flash ni de saut de mise en page
   'set-lang': (el, ctx) => {
     ctx.state.settings.lang = el.value;
     ctx.persist();
-    location.reload();
+    if (!setLang(el.value)) return;
+    setNames();
+    if (isNative) call('setLang', { lang }).catch(() => {}); // widget et écran de blocage
+    ctx.render();
   },
   'set-preset': (el, ctx) => {
     const s = ctx.state.settings;

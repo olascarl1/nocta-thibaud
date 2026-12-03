@@ -11,16 +11,20 @@
 import { EN_EXACT, EN_PATTERNS } from './lang/en.js';
 
 /** Langue choisie : réglage de l'app (auto | fr | en), sinon langue de l'iPhone ou du navigateur */
-function detect() {
-  let pref = 'auto';
-  try { pref = JSON.parse(localStorage.getItem('nocta.v1') || 'null')?.settings?.lang || 'auto'; } catch { /* rien */ }
+function resolve(pref) {
   if (pref === 'fr' || pref === 'en') return pref;
   const sys = (window.__noctaLang || navigator.language || 'fr').toLowerCase();
   return sys.startsWith('fr') ? 'fr' : 'en';
 }
+function detect() {
+  let pref = 'auto';
+  try { pref = JSON.parse(localStorage.getItem('nocta.v1') || 'null')?.settings?.lang || 'auto'; } catch { /* rien */ }
+  return resolve(pref);
+}
 
-export const lang = detect();
-export const isEn = lang === 'en';
+// « let » exportés : les autres modules voient la nouvelle valeur après setLang()
+export let lang = detect();
+export let isEn = lang === 'en';
 
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const exact = new Map(Object.entries(EN_EXACT).map(([k, v]) => [norm(k), v]));
@@ -31,9 +35,20 @@ const patterns = EN_PATTERNS.map(([fr, en]) => {
   return { re: new RegExp(`^${src}$`), en, dotted: fr.includes(' · ') };
 });
 
+// Textes déjà traduits (ou sans traduction) : les cartes redessinées reprennent les mêmes
+const cache = new Map();
+const PLAIN = /^[\d\s:.,%h−+±~≥<>\/'’–-]*(min)?$/; // nombres, heures, durées : rien à traduire
+
 function translate(text, depth = 0) {
   const t = norm(text);
-  if (!t || depth > 3 || !/[A-Za-zÀ-ÿ]/.test(t)) return null;
+  if (!t || depth > 3 || !/[A-Za-zÀ-ÿ]/.test(t) || PLAIN.test(t)) return null;
+  if (depth === 0 && cache.has(t)) return cache.get(t);
+  const out = translateRaw(t, depth);
+  if (depth === 0) { if (cache.size > 5000) cache.clear(); cache.set(t, out); }
+  return out;
+}
+
+function translateRaw(t, depth) {
   const hit = exact.get(t);
   if (hit != null) return hit;
   const fill = (p, m) => p.en.replace(/\{(\d+)\}/g, (_, i) => translate(m[+i + 1], depth + 1) ?? m[+i + 1]);
@@ -100,21 +115,38 @@ function translateNode(node) {
   }
 }
 
-if (isEn) {
-  document.documentElement.lang = 'en';
-  document.title = 'Nocta — sleep tracker';
-  const obs = new MutationObserver((list) => {
-    for (const m of list) {
-      if (m.type === 'characterData') translateNode(m.target);
-      else if (m.type === 'attributes') translateNode(m.target);
-      else m.addedNodes.forEach(translateNode);
-    }
-  });
-  obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-  translateNode(document.body);
-  // Alertes et confirmations (passent aussi par l'app iPhone)
-  const alert0 = window.alert.bind(window);
-  const confirm0 = window.confirm.bind(window);
-  window.alert = (m) => alert0(tr(m));
-  window.confirm = (m) => confirm0(tr(m));
+const obs = new MutationObserver((list) => {
+  for (const m of list) {
+    if (m.type === 'characterData') translateNode(m.target);
+    else if (m.type === 'attributes') translateNode(m.target);
+    else m.addedNodes.forEach(translateNode);
+  }
+});
+
+function apply() {
+  document.documentElement.lang = lang;
+  document.title = isEn ? 'Nocta — sleep tracker' : 'Nocta — suivi du sommeil';
+  if (isEn) {
+    obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    if (document.body) translateNode(document.body);
+  } else {
+    obs.disconnect();
+  }
 }
+
+/** Change de langue sans recharger la page : renvoie true si elle a changé (il faut alors redessiner). */
+export function setLang(pref) {
+  const next = resolve(pref);
+  if (next === lang) return false;
+  lang = next;
+  isEn = lang === 'en';
+  apply();
+  return true;
+}
+
+apply();
+// Alertes et confirmations (passent aussi par l'app iPhone) : tr() ne fait rien en français
+const alert0 = window.alert.bind(window);
+const confirm0 = window.confirm.bind(window);
+window.alert = (m) => alert0(tr(m));
+window.confirm = (m) => confirm0(tr(m));

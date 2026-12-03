@@ -11,14 +11,21 @@ import { isEn } from './i18n.js';
 export const pad = (n) => String(n).padStart(2, '0');
 
 // Noms des jours et des mois dans la langue de l'app
-export const DOW_SHORT = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
-export const DOW_LETTER = isEn ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-export const MONTHS = isEn
-  ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-  : ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-export const MONTHS_SHORT = isEn
-  ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  : ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+// (tableaux remplis sur place : ils suivent un changement de langue sans recharger)
+export const DOW_SHORT = [];
+export const DOW_LETTER = [];
+export const MONTHS = [];
+export const MONTHS_SHORT = [];
+export function setNames() {
+  const fill = (arr, en, fr) => arr.splice(0, arr.length, ...(isEn ? en : fr));
+  fill(DOW_SHORT, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']);
+  fill(DOW_LETTER, ['M', 'T', 'W', 'T', 'F', 'S', 'S'], ['L', 'M', 'M', 'J', 'V', 'S', 'D']);
+  fill(MONTHS, ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']);
+  fill(MONTHS_SHORT, ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']);
+}
+setNames();
 
 /** 'YYYY-MM-DD' en heure locale */
 export function dateKey(d) {

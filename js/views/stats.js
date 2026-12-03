@@ -365,6 +365,8 @@ document.addEventListener('touchstart', (e) => {
   const el = e.target.closest('[data-swipe]');
   if (!el || e.target.closest('select, input, .per-btn, .pager')) return;
   const t = e.touches[0];
+  // La carte arrive encore en glissant : on coupe l'animation, sinon elle bloque le suivi du doigt
+  el.classList.remove('slide-prev', 'slide-next');
   drag = { el, card: el.dataset.swipe, x: t.clientX, y: t.clientY, dx: 0, axis: null };
 }, { passive: true });
 
