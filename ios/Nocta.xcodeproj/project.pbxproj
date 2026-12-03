@@ -88,6 +88,7 @@
 		B70EBF48A3077A73048B0567 /* NoctaReport */ = {isa = PBXFileSystemSynchronizedRootGroup; path = NoctaReport; sourceTree = "<group>"; };
 		C88E29773BE3C198DA63D74C /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
 		BEAD9AC3BDFA01CC34C44E9B /* ScreenTime */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ScreenTime; sourceTree = "<group>"; };
+		6AA35D9D62CCC9DE54846BF1 /* Lang */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Lang; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -147,6 +148,7 @@
 				B70EBF48A3077A73048B0567 /* NoctaReport */,
 				C88E29773BE3C198DA63D74C /* Shared */,
 				BEAD9AC3BDFA01CC34C44E9B /* ScreenTime */,
+				6AA35D9D62CCC9DE54846BF1 /* Lang */,
 				FC576695204CE2C1EE319CFA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -190,6 +192,7 @@
 				9A09D07DCD4B08E77909DCF1 /* Nocta */,
 				C88E29773BE3C198DA63D74C /* Shared */,
 				BEAD9AC3BDFA01CC34C44E9B /* ScreenTime */,
+				6AA35D9D62CCC9DE54846BF1 /* Lang */,
 			);
 			name = Nocta;
 			packageProductDependencies = (
@@ -213,6 +216,7 @@
 			fileSystemSynchronizedGroups = (
 				557AC991E9C42858C9636173 /* NoctaWidget */,
 				C88E29773BE3C198DA63D74C /* Shared */,
+				6AA35D9D62CCC9DE54846BF1 /* Lang */,
 			);
 			name = NoctaWidgetExtension;
 			packageProductDependencies = (
@@ -236,6 +240,7 @@
 			fileSystemSynchronizedGroups = (
 				1D203EDDFE46D0FA6298C0A6 /* NoctaMonitor */,
 				BEAD9AC3BDFA01CC34C44E9B /* ScreenTime */,
+				6AA35D9D62CCC9DE54846BF1 /* Lang */,
 			);
 			name = NoctaMonitorExtension;
 			packageProductDependencies = (
@@ -259,6 +264,7 @@
 			fileSystemSynchronizedGroups = (
 				49A870BDB8B9198F027C89EE /* NoctaShield */,
 				BEAD9AC3BDFA01CC34C44E9B /* ScreenTime */,
+				6AA35D9D62CCC9DE54846BF1 /* Lang */,
 			);
 			name = NoctaShieldExtension;
 			packageProductDependencies = (
@@ -282,6 +288,7 @@
 			fileSystemSynchronizedGroups = (
 				61913F311E2560A0BB8AACA6 /* NoctaShieldAction */,
 				BEAD9AC3BDFA01CC34C44E9B /* ScreenTime */,
+				6AA35D9D62CCC9DE54846BF1 /* Lang */,
 			);
 			name = NoctaShieldActionExtension;
 			packageProductDependencies = (
@@ -304,6 +311,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				B70EBF48A3077A73048B0567 /* NoctaReport */,
+				6AA35D9D62CCC9DE54846BF1 /* Lang */,
 			);
 			name = NoctaReportExtension;
 			packageProductDependencies = (
@@ -347,6 +355,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				fr,
+				en,
 				Base,
 			);
 			mainGroup = E77A12A38E34E2074A412697;

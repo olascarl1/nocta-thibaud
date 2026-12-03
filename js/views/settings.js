@@ -83,6 +83,17 @@ export function render(ctx) {
     </section>
 
     <section class="card">
+      <h2>Langue</h2>
+      <label class="field row"><span>Langue de l’app</span>
+        <select data-change="set-lang" aria-label="Langue de l’app">
+          <option value="auto" ${(settings.lang || 'auto') === 'auto' ? 'selected' : ''}>${isNative ? 'Automatique (langue de l’iPhone)' : 'Automatique (langue du navigateur)'}</option>
+          <option value="fr" ${settings.lang === 'fr' ? 'selected' : ''} translate="no">Français</option>
+          <option value="en" ${settings.lang === 'en' ? 'selected' : ''} translate="no">English</option>
+        </select></label>
+      <p class="hint">${isNative ? 'Nocta s’affiche en français ou en anglais. En automatique, il suit la langue de l’iPhone.' : 'Nocta s’affiche en français ou en anglais. En automatique, il suit la langue du navigateur.'}</p>
+    </section>
+
+    <section class="card">
       <h2>Profil</h2>
       <label class="field row"><span>Prénom</span>
         <input type="text" value="${esc(settings.name)}" placeholder="Ton prénom" data-change="set-field" data-field="name" autocomplete="given-name"></label>
@@ -157,6 +168,12 @@ function saved(ctx) {
 
 export const actions = {
   'set-theme': (el, ctx) => { chooseTheme(ctx.state.settings, el.dataset.theme); changed(ctx); },
+  // Changement de langue : on recharge pour que tous les textes repartent dans la bonne langue
+  'set-lang': (el, ctx) => {
+    ctx.state.settings.lang = el.value;
+    ctx.persist();
+    location.reload();
+  },
   'set-preset': (el, ctx) => {
     const s = ctx.state.settings;
     s.preset = el.dataset.id;

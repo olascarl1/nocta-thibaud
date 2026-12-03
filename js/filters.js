@@ -10,7 +10,8 @@
 //   - strict : uniquement via les exceptions de la semaine (0 à 5) ; règle verrouillée pendant qu'elle agit
 // Le blocage réel est fait par l'app iOS (Screen Time / ManagedSettings / DeviceActivity).
 
-import { MIN, HOUR, DAY, hhmmToMin, minToClock, dateKey, parseKey, addDays, dowMon, weekStart, clamp, mean } from './util.js';
+import { tr } from './i18n.js';
+import { MIN, HOUR, DAY, hhmmToMin, minToClock, dateKey, parseKey, addDays, dowMon, weekStart, clamp, mean, DOW_SHORT } from './util.js';
 
 export const PAUSE_MIN = 15;   // pause / +15 min / exception
 export const OPEN_MIN = 10;    // durée d'accès accordée par une ouverture
@@ -32,10 +33,10 @@ export const TYPES = {
 export function templates(settings) {
   const bed = hhmmToMin(settings.targetBed);
   return [
-    { type: 'schedule', name: 'Couvre-feu réseaux', start: minToClock(bed - 30), end: settings.targetWake, mode: 'normal', exceptionsPerWeek: 3, hint: 'Réseaux sociaux bloqués 30 min avant ton coucher' },
-    { type: 'limit', name: 'Réseaux 45 min/jour', limitMin: 45, mode: 'normal', exceptionsPerWeek: 3, hint: 'Au-delà de 45 min, bloqué jusqu’à minuit' },
-    { type: 'opens', name: 'Ouvertures limitées', maxOpens: 5, mode: 'normal', exceptionsPerWeek: 3, hint: `5 ouvertures de ${OPEN_MIN} min par jour` },
-    { type: 'session', name: 'Focus 25 min', durationMin: 25, allApps: true, mode: 'strict', exceptionsPerWeek: 1, hint: 'Toutes les apps bloquées pendant 25 min' },
+    { type: 'schedule', name: tr('Couvre-feu réseaux'), start: minToClock(bed - 30), end: settings.targetWake, mode: 'normal', exceptionsPerWeek: 3, hint: 'Réseaux sociaux bloqués 30 min avant ton coucher' },
+    { type: 'limit', name: tr('Réseaux 45 min/jour'), limitMin: 45, mode: 'normal', exceptionsPerWeek: 3, hint: 'Au-delà de 45 min, bloqué jusqu’à minuit' },
+    { type: 'opens', name: tr('Ouvertures limitées'), maxOpens: 5, mode: 'normal', exceptionsPerWeek: 3, hint: `5 ouvertures de ${OPEN_MIN} min par jour` },
+    { type: 'session', name: tr('Focus 25 min'), durationMin: 25, allApps: true, mode: 'strict', exceptionsPerWeek: 1, hint: 'Toutes les apps bloquées pendant 25 min' },
   ];
 }
 
@@ -199,7 +200,7 @@ export function daysLabel(days) {
   if (sorted.length === 7) return 'tous les jours';
   if (sorted.join() === '0,1,2,3,4') return 'en semaine';
   if (sorted.join() === '5,6') return 'le week-end';
-  return sorted.map((d) => ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'][d]).join(', ');
+  return sorted.map((d) => DOW_SHORT[d]).join(', ');
 }
 
 /** Contrôle avant enregistrement ; renvoie un message d'erreur ou null */

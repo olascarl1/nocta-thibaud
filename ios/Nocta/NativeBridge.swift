@@ -84,6 +84,12 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "systemScheme":
             replyHandler(coordinator?.systemScheme() ?? "dark", nil)
 
+        case "setLang":
+            // Langue retenue par la web app : le widget et l'écran de blocage la suivent
+            NoctaLang.save(body["lang"] as? String ?? "fr")
+            WidgetCenter.shared.reloadAllTimelines()
+            replyHandler(true, nil)
+
         case "setTheme":
             coordinator?.setTheme(body["theme"] as? String ?? "dark")
             replyHandler(true, nil)

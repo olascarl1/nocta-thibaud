@@ -25,35 +25,36 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     private func make(_ f: FilterConfig?, appName: String?) -> ShieldConfiguration {
         let strict = f?.mode == "strict"
-        let what = appName ?? "Cette app"
-        var detail = "\(what) est bloquée."
-        var primary = "Fermer"
+        let what = appName ?? L("Cette app")
+        var detail = LF("%@ est bloquée.", what)
+        var primary = L("Fermer")
         // Toujours proposé : ferme l'app bloquée et envoie une notification qui ouvre Nocta
         // (iOS ne permet pas à l'écran de blocage d'ouvrir une app directement).
-        let secondary = "Ouvrir Nocta"
+        let secondary = L("Ouvrir Nocta")
         var canOpen = false
         switch f?.kind {
         case "limit":
-            detail = "Limite de \(f?.limitMin ?? 0) min atteinte pour aujourd’hui. \(what) est bloquée jusqu’à minuit."
+            detail = LF("Limite de %d min atteinte pour aujourd’hui. %@ est bloquée jusqu’à minuit.", f?.limitMin ?? 0, what)
         case "opens":
             let left = f.map(FilterEngine.opensLeft) ?? 0
             if left > 0 {
-                detail = "\(left) ouverture\(left > 1 ? "s" : "") de \(FilterEngine.openMinutes) min restante\(left > 1 ? "s" : "") aujourd’hui."
-                primary = "Ouvrir \(what)"
+                detail = LF(left > 1 ? "%d ouvertures de %d min restantes aujourd’hui." : "%d ouverture de %d min restante aujourd’hui.",
+                            left, FilterEngine.openMinutes)
+                primary = LF("Ouvrir %@", what)
                 canOpen = true
             } else {
-                detail = "Plus d’ouvertures aujourd’hui. \(what) est bloquée jusqu’à minuit."
+                detail = LF("Plus d’ouvertures aujourd’hui. %@ est bloquée jusqu’à minuit.", what)
             }
         case "session":
             let until = f.map { Date(timeIntervalSince1970: FilterStore.state($0.id).sessionUntil) }
             let fmt = DateFormatter(); fmt.dateFormat = "HH:mm"
-            detail = "Session de focus en cours\(until.map { " jusqu’à \(fmt.string(from: $0))" } ?? "")."
+            detail = until.map { LF("Session de focus en cours jusqu’à %@.", fmt.string(from: $0)) } ?? L("Session de focus en cours.")
         default:
-            detail = "\(what) est bloquée\(f.map { " jusqu’à \($0.end)" } ?? "")."
+            detail = f.map { LF("%@ est bloquée jusqu’à %@.", what, $0.end) } ?? LF("%@ est bloquée.", what)
         }
         if !canOpen {
-            detail += strict ? "\nMode strict : seules tes exceptions de la semaine peuvent la débloquer, depuis Nocta."
-                             : "\nTu peux te débloquer depuis Nocta (ça comptera dans ta sobriété)."
+            detail += "\n" + (strict ? L("Mode strict : seules tes exceptions de la semaine peuvent la débloquer, depuis Nocta.")
+                                      : L("Tu peux te débloquer depuis Nocta (ça comptera dans ta sobriété)."))
         }
         return ShieldConfiguration(
             backgroundBlurStyle: .systemUltraThinMaterial,

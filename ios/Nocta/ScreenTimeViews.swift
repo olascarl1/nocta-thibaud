@@ -24,7 +24,7 @@ struct TopAppsSlot: View {
     let onTap: () -> Void
 
     var body: some View {
-        DeviceActivityReport(.init("top5"), filter: ScreenTimeFilter.today())
+        DeviceActivityReport(.init(NoctaLang.isEnglish ? "top5.en" : "top5"), filter: ScreenTimeFilter.today())
             .id(refresh) // recharge les chiffres à chaque affichage de la page
             .overlay(Color.clear.contentShape(Rectangle()).onTapGesture(perform: onTap))
     }
@@ -38,9 +38,9 @@ struct ScreenTimeScreen: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("Période", selection: $period) {
-                    Text("Aujourd’hui").tag(0)
-                    Text("7 jours").tag(1)
+                Picker(L("Période"), selection: $period) {
+                    Text(L("Aujourd’hui")).tag(0)
+                    Text(L("7 jours")).tag(1)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
@@ -50,17 +50,17 @@ struct ScreenTimeScreen: View {
 
                 // Le rapport est dessiné par l'extension, dans sa propre fenêtre : il ne connaît pas
                 // l'en-tête et peut déborder dessous. On le coupe à son cadre, sous le sélecteur.
-                DeviceActivityReport(.init("details"), filter: period == 0 ? ScreenTimeFilter.today() : ScreenTimeFilter.lastDays(7))
+                DeviceActivityReport(.init(NoctaLang.isEnglish ? "details.en" : "details"), filter: period == 0 ? ScreenTimeFilter.today() : ScreenTimeFilter.lastDays(7))
                     .id(period)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
             }
-            .navigationTitle("Temps d’écran")
+            .navigationTitle(L("Temps d’écran"))
             .navigationBarTitleDisplayMode(.inline) // titre compact : pas de grand titre posé sur le contenu
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { onClose() } label: { Label("Nuit", systemImage: "chevron.left") }
+                    Button { onClose() } label: { Label(L("Nuit"), systemImage: "chevron.left") }
                         .labelStyle(.titleAndIcon)
                 }
             }

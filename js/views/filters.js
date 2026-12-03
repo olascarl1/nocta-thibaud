@@ -5,6 +5,7 @@ import {
   validate, sobriety,
 } from '../filters.js';
 import { isNative, call, pushFilters } from '../native.js';
+import { tr } from '../i18n.js';
 
 const LOCK = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 const typeIcon = (t) => `<svg viewBox="0 0 24 24" class="type-ic" aria-hidden="true"><path d="${TYPES[t].icon}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -383,7 +384,7 @@ export const actions = {
   'fd-save': (el, ctx) => {
     const d = draft(ctx);
     delete d.step;
-    if (!d.name.trim()) d.name = TYPES[ruleType(d)].label;
+    if (!d.name.trim()) d.name = tr(TYPES[ruleType(d)].label);
     if (validate(d)) return;
     const list = ctx.state.filters || [];
     const i = list.findIndex((f) => f.id === d.id);
@@ -416,7 +417,7 @@ export const actions = {
     if (!isNative) return;
     try {
       if (ctx.state.settings.screenTime !== 'approved') await actions['st-authorize'](null, ctx);
-      const r = await call('pickApps', { id: 'night', title: 'Apps suivies' });
+      const r = await call('pickApps', { id: 'night', title: tr('Apps suivies') });
       if (r) {
         ctx.state.settings.nightPicked = r;
         if (!ctx.state.settings.trackingSince) ctx.state.settings.trackingSince = lastNightKey();

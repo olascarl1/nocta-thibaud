@@ -1,5 +1,6 @@
 // Point d'entrée : état, navigation, délégation d'événements, infobulle.
 
+import { lang } from './i18n.js'; // en premier : la langue est fixée avant que les autres modules préparent leurs textes
 import { load, save, defaultSettings } from './storage.js';
 import { generateDemo } from './demo.js';
 import { lastNightKey, esc } from './util.js';
@@ -16,6 +17,9 @@ import * as settingsView from './views/settings.js';
 import * as editor from './views/editor.js';
 import { nightView, weekView } from './views/night.js';
 import './sheet-swipe.js'; // fermer les fenêtres du bas en les faisant glisser
+
+// App iOS : le widget et l'écran de blocage suivent la langue de l'app
+if (isNative) call('setLang', { lang }).catch(() => {});
 
 const VIEWS = { today, filters: filtersView, calendar, stats: statsView, settings: settingsView, screen: screenView, night: nightView, week: weekView };
 // Vues sans onglet : on garde l'onglet du parent allumé

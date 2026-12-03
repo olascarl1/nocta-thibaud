@@ -14,8 +14,8 @@ struct AppPickerSheet: View {
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Annuler") { onDone(nil) } }
-                    ToolbarItem(placement: .confirmationAction) { Button("Valider") { onDone(selection) }.bold() }
+                    ToolbarItem(placement: .cancellationAction) { Button(L("Annuler")) { onDone(nil) } }
+                    ToolbarItem(placement: .confirmationAction) { Button(L("Valider")) { onDone(selection) }.bold() }
                 }
         }
         .tint(NoctaColor.blue)

@@ -1,0 +1,38 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "CFBundleDisplayName": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nocta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nocta"
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nocta reads your sleep data (bedtime, time asleep and wake-up time) to colour your nights and calculate your statistics. It stays on your iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nocta lit tes données de sommeil (heure de coucher, d’endormissement et de réveil) pour colorer tes nuits et calculer tes statistiques. Elles restent sur ton iPhone."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

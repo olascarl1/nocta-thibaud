@@ -37,8 +37,8 @@ struct SleepWidget: Widget {
             SleepWidgetView(entry: entry)
                 .containerBackground(for: .widget) { NoctaColor.surface }
         }
-        .configurationDisplayName("Ma nuit")
-        .description("Durée, couleur et série de ta dernière nuit.")
+        .configurationDisplayName(L("Ma nuit"))
+        .description(L("Durée, couleur et série de ta dernière nuit."))
         .supportedFamilies(Self.families)
     }
 
@@ -74,7 +74,7 @@ struct EmptyNightView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: "moon.stars.fill").foregroundStyle(NoctaColor.violet)
-            Text("Ouvre Nocta pour synchroniser ta nuit")
+            Text(L("Ouvre Nocta pour synchroniser ta nuit"))
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(.white.opacity(0.7))
         }
@@ -90,7 +90,7 @@ struct SmallView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Circle().fill(lv.color).frame(width: 9, height: 9).shadow(color: lv.color, radius: 4)
-                    Text("CETTE NUIT").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.5))
+                    Text(L("CETTE NUIT")).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.5))
                 }
                 Spacer(minLength: 0)
                 Text(NoctaFormat.duration(last.min))
@@ -98,12 +98,12 @@ struct SmallView: View {
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .minimumScaleFactor(0.7)
-                Text("\(lv.name) · \(lv.label)")
+                Text(verbatim: "\(lv.name) · \(lv.label)")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(lv.color)
                 HStack(spacing: 3) {
                     Image(systemName: "flame.fill").foregroundStyle(NoctaColor.mint)
-                    Text("\(snap.streak) nuit\(snap.streak > 1 ? "s" : "")")
+                    Text(LF(snap.streak > 1 ? "%d nuits" : "%d nuit", snap.streak))
                 }
                 .font(.system(size: 12))
                 .foregroundStyle(.white.opacity(0.65))
@@ -125,12 +125,12 @@ struct MediumView: View {
                 WeekBars(days: snap.week)
                 HStack {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Moy. 7 j").foregroundStyle(.white.opacity(0.5))
+                        Text(L("Moy. 7 j")).foregroundStyle(.white.opacity(0.5))
                         Text(snap.avg7.map(NoctaFormat.duration) ?? "—").bold().foregroundStyle(.white)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 0) {
-                        Text("Qualité").foregroundStyle(.white.opacity(0.5))
+                        Text(L("Qualité")).foregroundStyle(.white.opacity(0.5))
                         Text(snap.quality7.map { "\(Int($0)) %" } ?? "—").bold().foregroundStyle(.white)
                     }
                 }
@@ -194,13 +194,13 @@ struct RectangularView: View {
     var body: some View {
         if let last = snap.last, let lv = Level.byId(last.level) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(NoctaFormat.duration(last.min)) · \(lv.name)").font(.headline)
+                Text(verbatim: "\(NoctaFormat.duration(last.min)) · \(lv.name)").font(.headline)
                 Text("\(NoctaFormat.clock(last.bed)) → \(NoctaFormat.clock(last.wake))")
-                Text("\(snap.streak) nuit\(snap.streak > 1 ? "s" : "") d’affilée")
+                Text(LF(snap.streak > 1 ? "%d nuits d’affilée" : "%d nuit d’affilée", snap.streak))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            Text("Nocta : aucune nuit")
+            Text(L("Nocta : aucune nuit"))
         }
     }
 }

@@ -1,5 +1,6 @@
 import { LEVELS, levelIndex, streakThreshold } from '../thresholds.js';
 import { lastNightKey, addDays, fmtClock, fmtDur, fmtGap, fmtNightLabel, esc, DOW_LETTER, MONTHS, DOW_SHORT, dowMon, dateKey } from '../util.js';
+import { isEn } from '../i18n.js';
 import { streaks, summary, lastDays, advice, bedtimeFor } from '../stats.js';
 import { nightTimeline, ring } from '../charts.js';
 import { isNative } from '../native.js';
@@ -134,7 +135,7 @@ export function render(ctx) {
   const state = ctx.state;
   const now = new Date();
   const header = `<header class="top">
-      <div><p class="eyebrow">${DOW_SHORT[dowMon(dateKey(now))]}. ${now.getDate()} ${MONTHS[now.getMonth()]}</p>
+      <div><p class="eyebrow">${DOW_SHORT[dowMon(dateKey(now))]}${isEn ? '' : '.'} ${now.getDate()} ${MONTHS[now.getMonth()]}</p>
       <h1>${greeting()}${settings.name ? `, ${esc(settings.name)}` : ''}</h1></div>
       <button class="icon-btn" data-action="edit" aria-label="Ajouter une nuit"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     </header>`;

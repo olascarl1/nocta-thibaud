@@ -13,22 +13,22 @@ IOS = '17.0'
 def oid(name):
     return hashlib.md5(('nocta-' + name).encode()).hexdigest()[:24].upper()
 
-APP = dict(name='Nocta', product='Nocta.app', kind='app', groups=['Nocta', 'Shared', 'ScreenTime'],
+APP = dict(name='Nocta', product='Nocta.app', kind='app', groups=['Nocta', 'Shared', 'ScreenTime', 'Lang'],
            info='Config/Nocta-Info.plist', ent='Config/Nocta.entitlements', bundle='$(NOCTA_BUNDLE_ID)')
 EXTS = [
-    dict(name='NoctaWidgetExtension', product='NoctaWidgetExtension.appex', kind='ext', groups=['NoctaWidget', 'Shared'],
+    dict(name='NoctaWidgetExtension', product='NoctaWidgetExtension.appex', kind='ext', groups=['NoctaWidget', 'Shared', 'Lang'],
          info='Config/NoctaWidget-Info.plist', ent='Config/NoctaWidget.entitlements', bundle='$(NOCTA_BUNDLE_ID).widget'),
-    dict(name='NoctaMonitorExtension', product='NoctaMonitorExtension.appex', kind='ext', groups=['NoctaMonitor', 'ScreenTime'],
+    dict(name='NoctaMonitorExtension', product='NoctaMonitorExtension.appex', kind='ext', groups=['NoctaMonitor', 'ScreenTime', 'Lang'],
          info='Config/NoctaMonitor-Info.plist', ent='Config/NoctaMonitor.entitlements', bundle='$(NOCTA_BUNDLE_ID).monitor'),
-    dict(name='NoctaShieldExtension', product='NoctaShieldExtension.appex', kind='ext', groups=['NoctaShield', 'ScreenTime'],
+    dict(name='NoctaShieldExtension', product='NoctaShieldExtension.appex', kind='ext', groups=['NoctaShield', 'ScreenTime', 'Lang'],
          info='Config/NoctaShield-Info.plist', ent='Config/NoctaShield.entitlements', bundle='$(NOCTA_BUNDLE_ID).shield'),
-    dict(name='NoctaShieldActionExtension', product='NoctaShieldActionExtension.appex', kind='ext', groups=['NoctaShieldAction', 'ScreenTime'],
+    dict(name='NoctaShieldActionExtension', product='NoctaShieldActionExtension.appex', kind='ext', groups=['NoctaShieldAction', 'ScreenTime', 'Lang'],
          info='Config/NoctaShieldAction-Info.plist', ent='Config/NoctaShieldAction.entitlements', bundle='$(NOCTA_BUNDLE_ID).shieldaction'),
-    dict(name='NoctaReportExtension', product='NoctaReportExtension.appex', kind='ext', groups=['NoctaReport'],
+    dict(name='NoctaReportExtension', product='NoctaReportExtension.appex', kind='ext', groups=['NoctaReport', 'Lang'],
          info='Config/NoctaReport-Info.plist', ent='Config/NoctaReport.entitlements', bundle='$(NOCTA_BUNDLE_ID).report'),
 ]
 TARGETS = [APP] + EXTS
-GROUPS = ['Nocta', 'NoctaWidget', 'NoctaMonitor', 'NoctaShield', 'NoctaShieldAction', 'NoctaReport', 'Shared', 'ScreenTime']
+GROUPS = ['Nocta', 'NoctaWidget', 'NoctaMonitor', 'NoctaShield', 'NoctaShieldAction', 'NoctaReport', 'Shared', 'ScreenTime', 'Lang']
 
 SCRIPT = r'''set -e
 # Copie la web app (dossier parent) dans le bundle, sous web/
@@ -137,7 +137,7 @@ for t in TARGETS:
 add('/* End PBXNativeTarget section */\n\n/* Begin PBXProject section */\n')
 attrs = ''.join(f"\t\t\t\t\t{oid('T_' + t['name'])} = {{\n\t\t\t\t\t\tCreatedOnToolsVersion = 16.0;\n\t\t\t\t\t}};\n" for t in TARGETS)
 add(f"\t\t{PROJ_ID} /* Project object */ = {{\n\t\t\tisa = PBXProject;\n\t\t\tattributes = {{\n\t\t\t\tBuildIndependentTargetsInParallel = 1;\n\t\t\t\tLastSwiftUpdateCheck = 1600;\n\t\t\t\tLastUpgradeCheck = 1600;\n\t\t\t\tTargetAttributes = {{\n{attrs}\t\t\t\t}};\n\t\t\t}};\n"
-    f"\t\t\tbuildConfigurationList = {oid('CL_PROJ')};\n\t\t\tdevelopmentRegion = fr;\n\t\t\thasScannedForEncodings = 0;\n\t\t\tknownRegions = (\n\t\t\t\tfr,\n\t\t\t\tBase,\n\t\t\t);\n"
+    f"\t\t\tbuildConfigurationList = {oid('CL_PROJ')};\n\t\t\tdevelopmentRegion = fr;\n\t\t\thasScannedForEncodings = 0;\n\t\t\tknownRegions = (\n\t\t\t\tfr,\n\t\t\t\ten,\n\t\t\t\tBase,\n\t\t\t);\n"
     f"\t\t\tmainGroup = {MAIN};\n\t\t\tminimizedProjectReferenceProxies = 1;\n\t\t\tpreferredProjectObjectVersion = 77;\n\t\t\tproductRefGroup = {PRODUCTS} /* Products */;\n"
     f"\t\t\tprojectDirPath = \"\";\n\t\t\tprojectRoot = \"\";\n\t\t\ttargets = (\n" + ''.join(f"\t\t\t\t{oid('T_' + t['name'])} /* {t['name']} */,\n" for t in TARGETS) + "\t\t\t);\n\t\t};\n")
 add('/* End PBXProject section */\n\n/* Begin PBXResourcesBuildPhase section */\n')

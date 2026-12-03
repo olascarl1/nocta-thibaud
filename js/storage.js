@@ -27,6 +27,7 @@ export function defaultSettings() {
     widgetDismissals: 0,  // « Plus tard » sur la proposition de widget (3 → carte en bas de Stats)
     widgetInstalled: false,
     widgetCount: 0,       // nombre de widgets Nocta installés (iOS)
+    lang: 'auto',         // auto | fr | en — langue de l'app (auto = langue de l'iPhone)
     theme: 'auto',        // auto | light | dark — réglage par défaut de l'apparence
     themeOverride: null,  // mode imposé par un changement d'apparence de l'iPhone
     lastSystemScheme: null,

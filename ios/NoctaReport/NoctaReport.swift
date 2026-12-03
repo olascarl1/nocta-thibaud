@@ -3,6 +3,7 @@
 // mais les données ne peuvent pas en sortir : tout l'affichage se fait ici.
 //   « top5 »    : carte de la page Nuit (5 apps les plus utilisées aujourd'hui)
 //   « details » : écran Temps d'écran (par temps, par notifications, par ouvertures)
+// Suffixe « .en » : même rapport en anglais (l'extension n'a pas accès au réglage de langue).
 import DeviceActivity
 import ManagedSettings
 import FamilyControls
@@ -11,14 +12,18 @@ import SwiftUI
 @main
 struct NoctaReport: DeviceActivityReportExtension {
     var body: some DeviceActivityReportScene {
-        TopAppsReport { TopAppsView(data: $0) }
-        DetailsReport { DetailsView(data: $0) }
+        TopAppsReport(context: .top5, en: false) { TopAppsView(data: $0) }
+        TopAppsReport(context: .top5En, en: true) { TopAppsView(data: $0) }
+        DetailsReport(context: .details, en: false) { DetailsView(data: $0) }
+        DetailsReport(context: .detailsEn, en: true) { DetailsView(data: $0) }
     }
 }
 
 extension DeviceActivityReport.Context {
     static let top5 = Self("top5")
+    static let top5En = Self("top5.en")
     static let details = Self("details")
+    static let detailsEn = Self("details.en")
 }
 
 // MARK: - Données
@@ -38,12 +43,13 @@ struct UsageData {
     var pickups: Int = 0
     var notifications: Int = 0
     var days: Int = 1
+    var en = false
 }
 
 /// Regroupe les segments (heures ou jours) par app
-func collect(_ results: DeviceActivityResults<DeviceActivityData>) async -> UsageData {
+func collect(_ results: DeviceActivityResults<DeviceActivityData>, en: Bool) async -> UsageData {
     var byApp: [String: AppUsage] = [:]
-    var out = UsageData()
+    var out = UsageData(en: en)
     var segments = 0
     for await device in results {
         for await segment in device.activitySegments {
@@ -71,15 +77,17 @@ func collect(_ results: DeviceActivityResults<DeviceActivityData>) async -> Usag
 }
 
 struct TopAppsReport: DeviceActivityReportScene {
-    let context: DeviceActivityReport.Context = .top5
+    let context: DeviceActivityReport.Context
+    let en: Bool
     let content: (UsageData) -> TopAppsView
-    func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> UsageData { await collect(data) }
+    func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> UsageData { await collect(data, en: en) }
 }
 
 struct DetailsReport: DeviceActivityReportScene {
-    let context: DeviceActivityReport.Context = .details
+    let context: DeviceActivityReport.Context
+    let en: Bool
     let content: (UsageData) -> DetailsView
-    func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> UsageData { await collect(data) }
+    func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> UsageData { await collect(data, en: en) }
 }
 
 // MARK: - Affichage
@@ -154,7 +162,7 @@ struct TopAppsView: View {
         let maxD = top.first?.duration ?? 1
         VStack(alignment: .leading, spacing: 12) {
             if top.isEmpty {
-                Text("Pas encore de temps d’écran aujourd’hui.").font(.subheadline).foregroundStyle(.secondary)
+                Text(L("Pas encore de temps d’écran aujourd’hui.", en: data.en)).font(.subheadline).foregroundStyle(.secondary)
             }
             ForEach(Array(top)) { app in
                 UsageRow(app: app, value: app.duration, maxValue: maxD, label: formatDuration(app.duration), color: Palette.forDuration(app.duration))
@@ -173,18 +181,20 @@ struct DetailsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                let en = data.en
+                let sub = L(data.days > 1 ? "par jour" : "aujourd’hui", en: en)
                 HStack(spacing: 10) {
-                    Tile(title: "Temps d’écran", value: formatDuration(data.total / Double(data.days)), sub: data.days > 1 ? "par jour" : "aujourd’hui", color: Palette.mint)
-                    Tile(title: "Ouvertures", value: "\(data.pickups / data.days)", sub: data.days > 1 ? "par jour" : "aujourd’hui", color: Palette.blue)
-                    Tile(title: "Notifs", value: "\(data.notifications / data.days)", sub: data.days > 1 ? "par jour" : "aujourd’hui", color: Palette.violet)
+                    Tile(title: L("Temps d’écran", en: en), value: formatDuration(data.total / Double(data.days)), sub: sub, color: Palette.mint)
+                    Tile(title: L("Ouvertures", en: en), value: "\(data.pickups / data.days)", sub: sub, color: Palette.blue)
+                    Tile(title: L("Notifs", en: en), value: "\(data.notifications / data.days)", sub: sub, color: Palette.violet)
                 }
-                Ranking(title: "Les plus chronophages", icon: "hourglass", apps: data.apps, value: { $0.duration },
+                Ranking(title: L("Les plus chronophages", en: en), en: en, icon: "hourglass", apps: data.apps, value: { $0.duration },
                         label: { formatDuration($0.duration) }, color: { Palette.forDuration($0.duration / Double(data.days)) })
-                Ranking(title: "Le plus de notifications", icon: "bell.badge", apps: data.apps, value: { Double($0.notifications) },
+                Ranking(title: L("Le plus de notifications", en: en), en: en, icon: "bell.badge", apps: data.apps, value: { Double($0.notifications) },
                         label: { "\($0.notifications)" }, color: { _ in Palette.violet.opacity(0.6) }) // atténué : moins vif
-                Ranking(title: "Les plus ouvertes", icon: "hand.tap", apps: data.apps, value: { Double($0.pickups) },
+                Ranking(title: L("Les plus ouvertes", en: en), en: en, icon: "hand.tap", apps: data.apps, value: { Double($0.pickups) },
                         label: { "\($0.pickups)×" }, color: { _ in Palette.blue })
-                Text("Données de Temps d’écran, lues sur ton iPhone. Elles ne quittent jamais l’appareil.")
+                Text(L("Données de Temps d’écran, lues sur ton iPhone. Elles ne quittent jamais l’appareil.", en: en))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 16)
@@ -265,6 +275,7 @@ struct Tile: View {
 
 struct Ranking: View {
     let title: String
+    let en: Bool
     let icon: String
     let apps: [AppUsage]
     let value: (AppUsage) -> Double
@@ -276,7 +287,7 @@ struct Ranking: View {
         let maxV = top.first.map(value) ?? 1
         VStack(alignment: .leading, spacing: 12) {
             Label(title, systemImage: icon).font(.system(size: 16, weight: .semibold))
-            if top.isEmpty { Text("Aucune donnée").font(.subheadline).foregroundStyle(.secondary) }
+            if top.isEmpty { Text(L("Aucune donnée", en: en)).font(.subheadline).foregroundStyle(.secondary) }
             ForEach(Array(top)) { app in
                 UsageRow(app: app, value: value(app), maxValue: maxV, label: label(app), color: color(app))
             }

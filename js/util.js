@@ -6,12 +6,19 @@ export const MIN = 60_000;
 export const HOUR = 60 * MIN;
 export const DAY = 24 * HOUR;
 
+import { isEn } from './i18n.js';
+
 export const pad = (n) => String(n).padStart(2, '0');
 
-export const DOW_SHORT = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
-export const DOW_LETTER = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-export const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-export const MONTHS_SHORT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+// Noms des jours et des mois dans la langue de l'app
+export const DOW_SHORT = isEn ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
+export const DOW_LETTER = isEn ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+export const MONTHS = isEn
+  ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  : ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+export const MONTHS_SHORT = isEn
+  ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  : ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
 /** 'YYYY-MM-DD' en heure locale */
 export function dateKey(d) {
@@ -98,6 +105,7 @@ export function fmtDelta(min) {
 export function fmtNightLabel(key, { long = false } = {}) {
   const d = parseKey(key);
   const dow = DOW_SHORT[dowMon(key)];
+  if (isEn) return long ? `Night of ${dow} ${d.getDate()} ${MONTHS[d.getMonth()]}` : `${dow} ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
   if (long) return `Nuit du ${dow}. ${d.getDate()} ${MONTHS[d.getMonth()]}`;
   return `${dow}. ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
 }

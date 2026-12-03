@@ -31,8 +31,8 @@ class ShieldActionExtension: ShieldActionDelegate {
 
     private func notifyOpenNocta(_ f: FilterConfig?, then: @escaping () -> Void) {
         let content = UNMutableNotificationContent()
-        content.title = "Ouvrir Nocta"
-        content.body = f.map { "Touche ici pour gérer la règle « \($0.name) »." } ?? "Touche ici pour ouvrir Nocta."
+        content.title = L("Ouvrir Nocta")
+        content.body = f.map { LF("Touche ici pour gérer la règle « %@ ».", $0.name) } ?? L("Touche ici pour ouvrir Nocta.")
         content.userInfo = ["view": "filters"]
         content.threadIdentifier = "open-nocta"
         let request = UNNotificationRequest(identifier: "open-nocta", content: content, trigger: nil)

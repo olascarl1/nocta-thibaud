@@ -68,13 +68,16 @@ struct Level {
     let label: String
     let color: Color
 
-    static let all: [Level] = [
-        Level(id: "red", name: "Rouge", label: "Insuffisante", color: Color(hex: 0xFF4D5E)),
-        Level(id: "orange", name: "Orange", label: "Courte", color: Color(hex: 0xFF9F43)),
-        Level(id: "yellow", name: "Jaune", label: "Moyenne", color: Color(hex: 0xFFD84D)),
-        Level(id: "green", name: "Vert", label: "Bonne", color: Color(hex: 0x00C7BE)),
-        Level(id: "blue", name: "Bleu", label: "Excellente", color: Color(hex: 0x2F6BFF)),
-    ]
+    /// Noms dans la langue de l'app (recalculés à chaque affichage du widget)
+    static var all: [Level] {
+        [
+            Level(id: "red", name: L("Rouge"), label: L("Insuffisante"), color: Color(hex: 0xFF4D5E)),
+            Level(id: "orange", name: L("Orange"), label: L("Courte"), color: Color(hex: 0xFF9F43)),
+            Level(id: "yellow", name: L("Jaune"), label: L("Moyenne"), color: Color(hex: 0xFFD84D)),
+            Level(id: "green", name: L("Vert"), label: L("Bonne"), color: Color(hex: 0x00C7BE)),
+            Level(id: "blue", name: L("Bleu"), label: L("Excellente"), color: Color(hex: 0x2F6BFF)),
+        ]
+    }
 
     static func byId(_ id: String?) -> Level? { all.first { $0.id == id } }
 
@@ -122,6 +125,7 @@ enum NoctaFormat {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd"
         guard let d = f.date(from: key) else { return "·" }
-        return ["D", "L", "M", "M", "J", "V", "S"][Calendar.current.component(.weekday, from: d) - 1]
+        let letters = NoctaLang.isEnglish ? ["S", "M", "T", "W", "T", "F", "S"] : ["D", "L", "M", "M", "J", "V", "S"]
+        return letters[Calendar.current.component(.weekday, from: d) - 1]
     }
 }

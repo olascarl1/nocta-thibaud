@@ -35,6 +35,9 @@ enum WebApp {
             let js = "window.__noctaState = \(state);"
             ucc.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
+        // Langue de l'iPhone (ou celle choisie pour Nocta dans Réglages iOS) pour le mode « Automatique »
+        let sysLang = NoctaLang.systemIsFrench ? "fr" : "en"
+        ucc.addUserScript(WKUserScript(source: "window.__noctaLang = '\(sysLang)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.uiDelegate = coordinator
@@ -233,8 +236,8 @@ final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in completionHandler(false) })
-        alert.addAction(UIAlertAction(title: "Confirmer", style: .destructive) { _ in completionHandler(true) })
+        alert.addAction(UIAlertAction(title: L("Annuler"), style: .cancel) { _ in completionHandler(false) })
+        alert.addAction(UIAlertAction(title: L("Confirmer"), style: .destructive) { _ in completionHandler(true) })
         guard let presenter else { return completionHandler(false) }
         presenter.present(alert, animated: true)
     }
