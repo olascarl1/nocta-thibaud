@@ -4,7 +4,7 @@
 set -e
 rm -rf site
 mkdir -p site
-cp index.html manifest.json sw.js site/
+cp index.html privacy.html manifest.json sw.js site/
 cp -R css js icons site/
 find site -name .DS_Store -delete
 echo "site/ prêt"

@@ -56,6 +56,9 @@ enum WebApp {
         #if DEBUG
         if #available(iOS 16.4, macOS 13.3, *) { webView.isInspectable = true } // Safari > Développement
         #endif
+        #if os(iOS)
+        coordinator.showSplash(on: webView)
+        #endif
         webView.load(URLRequest(url: startURL))
         return webView
     }
@@ -137,7 +140,49 @@ final class WebAppCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         openRequestedView()
+        #if os(iOS)
+        // Laisse le temps à la page de dessiner son premier écran, puis fond enchaîné
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.hideSplash() }
+        #endif
     }
+
+    #if os(iOS)
+    private var splash: UIView?
+
+    /// Même fond que l'écran de lancement d'iOS + logo : plus d'écran vide pendant le chargement.
+    func showSplash(on webView: WKWebView) {
+        let view = UIView()
+        view.backgroundColor = UIColor(named: "LaunchBackground") ?? .black
+        view.translatesAutoresizingMaskIntoConstraints = false
+        let moon = UIImageView(image: UIImage(systemName: "moon.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 64, weight: .regular)))
+        moon.tintColor = UIColor(red: 0.42, green: 0.40, blue: 1, alpha: 1)
+        let title = UILabel()
+        title.text = "Nocta"
+        title.font = .systemFont(ofSize: 34, weight: .bold)
+        title.textColor = .white
+        let stack = UIStackView(arrangedSubviews: [moon, title])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        webView.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.topAnchor.constraint(equalTo: webView.topAnchor), view.bottomAnchor.constraint(equalTo: webView.bottomAnchor),
+            view.leadingAnchor.constraint(equalTo: webView.leadingAnchor), view.trailingAnchor.constraint(equalTo: webView.trailingAnchor),
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor), stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+        ])
+        splash = view
+        // Filet de sécurité : jamais bloqué sur le logo
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in self?.hideSplash() }
+    }
+
+    func hideSplash() {
+        guard let view = splash else { return }
+        splash = nil
+        UIView.animate(withDuration: 0.25, animations: { view.alpha = 0 }, completion: { _ in view.removeFromSuperview() })
+    }
+    #endif
 
     #if os(iOS)
     private var observingAppearance = false

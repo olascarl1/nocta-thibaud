@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nocta — Confidentialité</title>
+<style>
+  :root { color-scheme: dark light; --bg: #000; --text: #fff; --muted: rgba(255,255,255,.62); --line: rgba(255,255,255,.1); --link: #6B8CFF; }
+  @media (prefers-color-scheme: light) { :root { --bg: #F2F2F7; --text: #0B0B12; --muted: rgba(11,11,18,.62); --line: rgba(11,11,18,.1); --link: #2F6BFF; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px calc(env(safe-area-inset-bottom, 0px) + 40px); }
+  a { color: var(--link); text-decoration: none; }
+  .back { display: inline-block; margin-bottom: 16px; font-weight: 500; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.02em; }
+  h2 { font-size: 17px; margin: 26px 0 6px; }
+  p, li { color: var(--muted); margin: 6px 0; }
+  ul { padding-left: 20px; }
+  .meta { font-size: 14px; }
+  [data-lang] { display: none; }
+  [data-lang].on { display: block; }
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <section data-lang="fr">
+    <a class="back" href="index.html#settings">‹ Retour</a>
+    <h1>Politique de confidentialité</h1>
+    <p class="meta">Nocta — Nocta Studio · mise à jour le 4 décembre 2026</p>
+
+    <h2>En bref</h2>
+    <p>Nocta n’a ni compte, ni serveur, ni publicité, ni outil de mesure d’audience. Tes données restent sur ton appareil. Nocta Studio n’y a jamais accès.</p>
+
+    <h2>Données de sommeil (Apple Santé)</h2>
+    <p>Avec ton accord, Nocta lit dans Apple Santé tes données de sommeil (heures de coucher, d’endormissement, de réveil et phases de sommeil) pour colorer tes nuits et calculer tes statistiques. Nocta n’écrit rien dans Apple Santé. Ces données ne quittent pas ton iPhone, ne sont vendues à personne et ne servent jamais à de la publicité.</p>
+
+    <h2>Temps d’écran</h2>
+    <p>Avec ton accord, Nocta utilise les outils Temps d’écran d’Apple pour mesurer ton usage du téléphone autour du coucher et appliquer les filtres que tu crées. Le détail par app (temps, ouvertures, notifications) est calculé et affiché par iOS sur ton appareil : il ne peut pas en sortir, ni vers Nocta Studio ni ailleurs.</p>
+
+    <h2>Notifications</h2>
+    <p>Les rappels sont programmés sur ton appareil. Aucune notification n’est envoyée depuis un serveur.</p>
+
+    <h2>Stockage, export et suppression</h2>
+    <ul>
+      <li>Tes nuits, réglages et règles sont enregistrés uniquement sur ton appareil (et dans ton navigateur pour la version web).</li>
+      <li>L’export JSON n’a lieu que si tu le demandes, vers l’endroit que tu choisis.</li>
+      <li>Réglages › Données › « Tout effacer » supprime tout. Supprimer l’app a le même effet.</li>
+      <li>Tu peux retirer l’accès à Apple Santé dans Réglages › Santé › Accès aux données, et à Temps d’écran dans Réglages › Temps d’écran.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Pour toute question : <a href="mailto:nocta.studio@icloud.com">nocta.studio@icloud.com</a></p>
+  </section>
+
+  <section data-lang="en">
+    <a class="back" href="index.html#settings">‹ Back</a>
+    <h1>Privacy Policy</h1>
+    <p class="meta">Nocta — Nocta Studio · updated December 4, 2026</p>
+
+    <h2>In short</h2>
+    <p>Nocta has no account, no server, no ads and no analytics. Your data stays on your device. Nocta Studio never has access to it.</p>
+
+    <h2>Sleep data (Apple Health)</h2>
+    <p>With your permission, Nocta reads your sleep data from Apple Health (bedtime, time asleep, wake-up time and sleep stages) to color your nights and compute your statistics. Nocta writes nothing to Apple Health. This data never leaves your iPhone, is never sold and is never used for advertising.</p>
+
+    <h2>Screen Time</h2>
+    <p>With your permission, Nocta uses Apple’s Screen Time tools to measure your phone use around bedtime and to apply the filters you create. Per-app details (time, pickups, notifications) are computed and displayed by iOS on your device: they cannot leave it, neither to Nocta Studio nor anywhere else.</p>
+
+    <h2>Notifications</h2>
+    <p>Reminders are scheduled on your device. No notification is sent from a server.</p>
+
+    <h2>Storage, export and deletion</h2>
+    <ul>
+      <li>Your nights, settings and rules are stored only on your device (and in your browser for the web version).</li>
+      <li>A JSON export only happens when you ask for it, to the place you choose.</li>
+      <li>Settings › Data › “Erase everything” deletes everything. Deleting the app has the same effect.</li>
+      <li>You can remove Apple Health access in Settings › Health › Data Access, and Screen Time access in Settings › Screen Time.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Any question: <a href="mailto:nocta.studio@icloud.com">nocta.studio@icloud.com</a></p>
+  </section>
+
+  <footer>© 2026 Nocta Studio</footer>
+</main>
+<script>
+  // Langue : celle de l'app (injectée dans l'iPhone), sinon celle du navigateur ; ?lang=en pour forcer
+  var q = new URLSearchParams(location.search).get('lang');
+  var lang = q || window.__noctaLang || navigator.language || 'fr';
+  try { var s = JSON.parse(localStorage.getItem('nocta.v1') || 'null'); if (!q && s && s.settings && s.settings.lang && s.settings.lang !== 'auto') lang = s.settings.lang; } catch (e) {}
+  var code = String(lang).slice(0, 2) === 'fr' ? 'fr' : 'en';
+  document.documentElement.lang = code;
+  document.querySelector('[data-lang="' + code + '"]').classList.add('on');
+  if (code === 'en') document.title = 'Nocta — Privacy';
+</script>
+</body>
+</html>

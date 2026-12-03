@@ -36,7 +36,7 @@ WEB="${SRCROOT}/.."
 DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web"
 rm -rf "$DEST"
 mkdir -p "$DEST"
-cp "$WEB/index.html" "$WEB/manifest.json" "$DEST/"
+cp "$WEB/index.html" "$WEB/privacy.html" "$WEB/manifest.json" "$DEST/"
 cp -R "$WEB/css" "$WEB/js" "$WEB/icons" "$DEST/"
 find "$DEST" -name .DS_Store -delete
 '''

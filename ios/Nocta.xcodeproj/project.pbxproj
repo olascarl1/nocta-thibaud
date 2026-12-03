@@ -438,7 +438,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n# Copie la web app (dossier parent) dans le bundle, sous web/\nWEB=\"${SRCROOT}/..\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nrm -rf \"$DEST\"\nmkdir -p \"$DEST\"\ncp \"$WEB/index.html\" \"$WEB/manifest.json\" \"$DEST/\"\ncp -R \"$WEB/css\" \"$WEB/js\" \"$WEB/icons\" \"$DEST/\"\nfind \"$DEST\" -name .DS_Store -delete\n";
+			shellScript = "set -e\n# Copie la web app (dossier parent) dans le bundle, sous web/\nWEB=\"${SRCROOT}/..\"\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nrm -rf \"$DEST\"\nmkdir -p \"$DEST\"\ncp \"$WEB/index.html\" \"$WEB/privacy.html\" \"$WEB/manifest.json\" \"$DEST/\"\ncp -R \"$WEB/css\" \"$WEB/js\" \"$WEB/icons\" \"$DEST/\"\nfind \"$DEST\" -name .DS_Store -delete\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

@@ -128,6 +128,17 @@ export function render(ctx) {
       </div>
     </section>
 
+    <section class="card">
+      <h2>Confidentialité</h2>
+      <ul class="calc">
+        <li>Aucun compte, aucune publicité, aucun traqueur.</li>
+        <li>Tes nuits et ton temps d’écran restent sur ton appareil : rien n’est envoyé à un serveur.</li>
+        <li>Tu peux tout effacer ci-dessus, et retirer l’accès à Apple Santé dans Réglages › Santé.</li>
+      </ul>
+      <a class="link" href="privacy.html">Lire la politique de confidentialité ›</a>
+      <p class="meta">Nocta Studio · nocta.studio@icloud.com</p>
+    </section>
+
     <section class="card about">
       <h2>Détection automatique</h2>
       <p class="sub">Nocta regroupe les activations du téléphone en sessions. La plus longue période sans activité dans la nuit est ton sommeil. Un coup d’œil de moins de 5 min entre minuit et 6h30 compte comme un micro-réveil, pas comme un lever. ${isNative ? 'Dans cette app, la source principale est Apple Santé : les phases de sommeil de l’Apple Watch, ou à défaut le temps « Au lit » du programme Sommeil, moins ton délai d’endormissement.' : 'Dans l’app iOS, la source principale sera Apple Santé, avec ton autorisation.'}</p>

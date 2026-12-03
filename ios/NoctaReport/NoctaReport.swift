@@ -160,7 +160,7 @@ struct TopAppsView: View {
     var body: some View {
         let top = data.apps.sorted { $0.duration > $1.duration }.prefix(5)
         let maxD = top.first?.duration ?? 1
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             if top.isEmpty {
                 Text(L("Pas encore de temps d’écran aujourd’hui.", en: data.en)).font(.subheadline).foregroundStyle(.secondary)
             }

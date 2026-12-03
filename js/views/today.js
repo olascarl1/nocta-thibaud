@@ -119,7 +119,16 @@ Sobriété ${x.score}/100${x.minutes != null ? ` · ${x.minutes} min d’écran`
     </div>`;
 }
 
-function empty() {
+function empty(settings) {
+  if (isNative && settings.source === 'health') {
+    return `<section class="card empty">
+    <h2>Aucune nuit trouvée dans Apple Santé</h2>
+    <p class="sub">Vérifie que Nocta peut lire ton sommeil (Réglages › Santé › Accès aux données › Nocta), puis que le programme Sommeil est activé ou que tu portes ton Apple Watch la nuit. Ta prochaine nuit apparaîtra ici automatiquement.</p>
+    <div class="btn-col">
+      <button class="btn primary" data-action="health-sync">Réessayer</button>
+      <button class="btn" data-action="edit">Saisir ma nuit</button>
+    </div></section>`;
+  }
   return `<section class="card empty">
     <h2>Aucune nuit pour l’instant</h2>
     <p class="sub">${isNative ? 'Connecte Apple Santé pour importer tes nuits, ou saisis-les à la main.' : 'La détection automatique arrivera avec l’app iPhone. En attendant, saisis tes nuits ou charge des données simulées.'}</p>
@@ -139,7 +148,7 @@ export function render(ctx) {
       <h1>${greeting()}${settings.name ? `, ${esc(settings.name)}` : ''}</h1></div>
       <button class="icon-btn" data-action="edit" aria-label="Ajouter une nuit"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     </header>`;
-  if (!Object.keys(nights).length) return header + empty();
+  if (!Object.keys(nights).length) return header + empty(settings);
 
   const end = lastNightKey();
   const key = nights[end] ? end : Object.keys(nights).sort().pop();

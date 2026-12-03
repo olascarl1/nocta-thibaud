@@ -66,7 +66,7 @@ export function screenCardBody(state) {
         <div class="btn-col"><button class="btn mint" data-action="st-authorize">Autoriser Temps d’écran</button></div>`;
     }
     // Emplacement où iOS dessine le top 5 (extension DeviceActivityReport)
-    return `<div class="native-slot" data-native-slot="top5" style="height:${SLOT_ROWS * 49}px" aria-label="Top 5 des apps aujourd’hui"></div>`;
+    return `<div class="native-slot" data-native-slot="top5" style="height:${SLOT_ROWS * 54}px" aria-label="Top 5 des apps aujourd’hui"></div>`;
   }
   const u = demoUsage(1);
   const top = [...u.apps].sort((a, b) => b.minutes - a.minutes).slice(0, SLOT_ROWS);
