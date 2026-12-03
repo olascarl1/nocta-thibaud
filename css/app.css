@@ -443,7 +443,9 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 .jiggle .gd-grid i, .gd-grid i:nth-child(odd) { transform-origin: 50% 50%; }
 .jiggle .gd-grid i { animation: gd-shake .28s infinite alternate; }
 .jiggle .gd-grid i:nth-child(even) { animation-delay: .14s; }
-.jiggle.dim { filter: blur(1px); opacity: .35; }
+/* Pas de filtre flou : sur iPhone il est calculé en basse résolution et pixelise l’animation */
+.jiggle.dim { opacity: .3; }
+.jiggle.dim .gd-grid i { animation: none; }
 @keyframes gd-shake { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
 /* scène 1 : les icônes se mettent à bouger après l'appui long */
 @keyframes gd-wiggle { 0%, 12% { transform: none; } 14% { transform: rotate(-3deg); } 16% { transform: rotate(3deg); } 18% { transform: rotate(-3deg); } 20% { transform: rotate(3deg); } 22%, 100% { transform: none; } }
