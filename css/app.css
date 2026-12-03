@@ -438,17 +438,38 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 @keyframes gd-scene { 0% { opacity: 0; } 3% { opacity: 1; } 23% { opacity: 1; } 25.5% { opacity: 0; } 100% { opacity: 0; } }
 
 .gd-grid { position: absolute; top: 40px; left: 16px; right: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 12px; }
-.gd-grid i { aspect-ratio: 1; border-radius: 9px; opacity: .9; }
-.gs1 .gd-grid i { animation: gd-wiggle 8s infinite; }
-.jiggle .gd-grid i, .gd-grid i:nth-child(odd) { transform-origin: 50% 50%; }
-.jiggle .gd-grid i { animation: gd-shake .28s infinite alternate; }
-.jiggle .gd-grid i:nth-child(even) { animation-delay: .14s; }
-/* Pas de filtre flou : sur iPhone il est calculé en basse résolution et pixelise l’animation */
-.jiggle.dim { opacity: .3; }
-.jiggle.dim .gd-grid i { animation: none; }
-@keyframes gd-shake { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-/* scène 1 : les icônes se mettent à bouger après l'appui long */
-@keyframes gd-wiggle { 0%, 12% { transform: none; } 14% { transform: rotate(-3deg); } 16% { transform: rotate(3deg); } 18% { transform: rotate(-3deg); } 20% { transform: rotate(3deg); } 22%, 100% { transform: none; } }
+/* Une seule grille d'icônes pour les scènes 1 à 3 : pas de fondu entre deux grilles
+   (les carrés se dédoublaient). Elle bouge pendant les scènes 1-2, s'assombrit en 3. */
+.gd-home { position: absolute; inset: 0; animation: gd-home 8s infinite both; }
+@keyframes gd-home { 0% { opacity: 0; } 3%, 50% { opacity: 1; } 53%, 73% { opacity: .3; } 75.5%, 100% { opacity: 0; } }
+/* Bordure transparente : le bord visible est dessiné dans l'image du calque, donc lissé une fois tourné */
+.gd-grid i { aspect-ratio: 1; border-radius: 10px; opacity: .9; border: 1px solid transparent; background-clip: padding-box;
+  transform-origin: 50% 50%; backface-visibility: hidden; animation: gd-jiggle 8s ease-in-out infinite; }
+.gd-grid i:nth-child(even) { animation-delay: -.14s; }
+@keyframes gd-jiggle {
+  0%, 13% { transform: none; }
+  14.00% { transform: rotate(-2.5deg); }
+  15.75% { transform: rotate(2.5deg); }
+  17.50% { transform: rotate(-2.5deg); }
+  19.25% { transform: rotate(2.5deg); }
+  21.00% { transform: rotate(-2.5deg); }
+  22.75% { transform: rotate(2.5deg); }
+  24.50% { transform: rotate(-2.5deg); }
+  26.25% { transform: rotate(2.5deg); }
+  28.00% { transform: rotate(-2.5deg); }
+  29.75% { transform: rotate(2.5deg); }
+  31.50% { transform: rotate(-2.5deg); }
+  33.25% { transform: rotate(2.5deg); }
+  35.00% { transform: rotate(-2.5deg); }
+  36.75% { transform: rotate(2.5deg); }
+  38.50% { transform: rotate(-2.5deg); }
+  40.25% { transform: rotate(2.5deg); }
+  42.00% { transform: rotate(-2.5deg); }
+  43.75% { transform: rotate(2.5deg); }
+  45.50% { transform: rotate(-2.5deg); }
+  47.25% { transform: rotate(2.5deg); }
+  49.5%, 100% { transform: none; }
+}
 
 .gd-finger { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
   background: rgba(255, 255, 255, .85); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }

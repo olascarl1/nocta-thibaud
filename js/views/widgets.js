@@ -108,14 +108,14 @@ function guideAnimation(w) {
   const lv = w.last ? Object.fromEntries(LEVELS.map((l) => [l.id, l]))[w.last.level] : LEVELS[4];
   return `<div class="gd-phone" aria-hidden="true">
     <div class="gd-screen">
-      <div class="gd-scene gs1">${grid}${finger('f1')}</div>
+      <div class="gd-home">${grid}</div>
+      <div class="gd-scene gs1">${finger('f1')}</div>
       <div class="gd-scene gs2">
         <span class="gd-edit">Modifier</span>
         <div class="gd-menu"><span class="on">＋ Ajouter un widget</span><span>Modifier les pages</span></div>
-        <div class="jiggle">${grid}</div>${finger('f2')}
+        ${finger('f2')}
       </div>
       <div class="gd-scene gs3">
-        <div class="jiggle dim">${grid}</div>
         <div class="gd-gallery">
           <span class="gd-search">⌕ Rechercher des widgets</span>
           <span class="gd-row on"><i class="gd-app"></i>Nocta</span>
