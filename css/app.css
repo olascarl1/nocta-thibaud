@@ -433,13 +433,13 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 .gd-screen { position: relative; height: 340px; border-radius: 28px; overflow: hidden;
   background: radial-gradient(80% 60% at 20% 10%, rgba(47, 107, 255, .55), transparent 60%),
               radial-gradient(70% 60% at 90% 80%, rgba(139, 92, 246, .55), transparent 60%), #05050a; }
-.gd-scene { position: absolute; inset: 0; opacity: 0; animation: gd-scene 12s infinite both; }
-.gs1 { animation-delay: 0s; } .gs2 { animation-delay: 3s; } .gs3 { animation-delay: 6s; } .gs4 { animation-delay: 9s; }
+.gd-scene { position: absolute; inset: 0; opacity: 0; animation: gd-scene 8s infinite both; }
+.gs1 { animation-delay: 0s; } .gs2 { animation-delay: 2s; } .gs3 { animation-delay: 4s; } .gs4 { animation-delay: 6s; }
 @keyframes gd-scene { 0% { opacity: 0; } 3% { opacity: 1; } 23% { opacity: 1; } 25.5% { opacity: 0; } 100% { opacity: 0; } }
 
 .gd-grid { position: absolute; top: 40px; left: 16px; right: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 12px; }
 .gd-grid i { aspect-ratio: 1; border-radius: 9px; opacity: .9; }
-.gs1 .gd-grid i { animation: gd-wiggle 12s infinite; }
+.gs1 .gd-grid i { animation: gd-wiggle 8s infinite; }
 .jiggle .gd-grid i, .gd-grid i:nth-child(odd) { transform-origin: 50% 50%; }
 .jiggle .gd-grid i { animation: gd-shake .28s infinite alternate; }
 .jiggle .gd-grid i:nth-child(even) { animation-delay: .14s; }
@@ -451,13 +451,13 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 .gd-finger { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%;
   background: rgba(255, 255, 255, .85); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
 .gd-ripple { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .8); opacity: 0; }
-.f1 { left: 50%; top: 250px; animation: gd-press 12s infinite; }
-.f2 { left: 70px; top: 58px; animation: gd-tap 12s 3s infinite both; }
-.f3 { left: 80px; top: 214px; animation: gd-tap 12s 6s infinite both; }
-.f4 { left: 50%; top: 292px; animation: gd-tap 12s 9s infinite both; }
-.f1 .gd-ripple { animation: gd-ripple 12s infinite; }
-.f2 .gd-ripple, .f3 .gd-ripple, .f4 .gd-ripple { animation: gd-ripple-tap 12s infinite both; }
-.f2 .gd-ripple { animation-delay: 3s; } .f3 .gd-ripple { animation-delay: 6s; } .f4 .gd-ripple { animation-delay: 9s; }
+.f1 { left: 50%; top: 250px; animation: gd-press 8s infinite; }
+.f2 { left: 70px; top: 58px; animation: gd-tap 8s 2s infinite both; }
+.f3 { left: 80px; top: 214px; animation: gd-tap 8s 4s infinite both; }
+.f4 { left: 50%; top: 292px; animation: gd-tap 8s 6s infinite both; }
+.f1 .gd-ripple { animation: gd-ripple 8s infinite; }
+.f2 .gd-ripple, .f3 .gd-ripple, .f4 .gd-ripple { animation: gd-ripple-tap 8s infinite both; }
+.f2 .gd-ripple { animation-delay: 2s; } .f3 .gd-ripple { animation-delay: 4s; } .f4 .gd-ripple { animation-delay: 6s; }
 /* appui long : le doigt arrive, appuie ~1 s, l'onde s'agrandit */
 @keyframes gd-press { 0% { transform: translateY(40px); opacity: 0; } 4% { transform: none; opacity: 1; } 6% { transform: scale(.85); } 14% { transform: scale(.85); } 17% { transform: none; } 22% { opacity: 1; } 25%, 100% { opacity: 0; } }
 @keyframes gd-ripple { 0%, 6% { opacity: 0; transform: scale(.6); } 8% { opacity: 1; } 14% { opacity: 0; transform: scale(2.2); } 100% { opacity: 0; } }
@@ -472,7 +472,7 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 
 .gd-gallery { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px;
   border-radius: 22px 22px 0 0; background: rgba(22, 22, 30, .97); }
-.gs3 .gd-gallery { animation: gd-slide 12s 6s infinite both; }
+.gs3 .gd-gallery { animation: gd-slide 8s 4s infinite both; }
 @keyframes gd-slide { 0% { transform: translateY(100%); } 5% { transform: none; } 100% { transform: none; } }
 .gd-gallery.tall { height: 82%; align-items: center; }
 .gd-search { font-size: 10px; color: var(--muted); background: rgba(255, 255, 255, .08); border-radius: 9px; padding: 6px 8px; }
@@ -490,9 +490,9 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 .gd-add { margin-top: auto; padding: 7px 14px; border-radius: 99px; font-size: 10px; font-weight: 700; background: var(--blue); }
 
 .gd-captions { position: relative; height: 40px; margin-top: 12px; }
-.gd-cap-txt { position: absolute; inset: 0; text-align: center; font-size: 14px; font-weight: 600; opacity: 0; animation: gd-scene 12s infinite both; }
+.gd-cap-txt { position: absolute; inset: 0; text-align: center; font-size: 14px; font-weight: 600; opacity: 0; animation: gd-scene 8s infinite both; }
 .gd-progress { display: flex; justify-content: center; gap: 6px; }
-.gd-progress i { width: 22px; height: 3px; border-radius: 2px; background: var(--line-2); animation: gd-bar 12s infinite both; }
+.gd-progress i { width: 22px; height: 3px; border-radius: 2px; background: var(--line-2); animation: gd-bar 8s infinite both; }
 @keyframes gd-bar { 0% { background: var(--line-2); } 2% { background: var(--blue); } 24% { background: var(--blue); } 26%, 100% { background: var(--line-2); } }
 .gd-steps { margin-top: 10px; }
 .gd-wait { text-align: center; }
@@ -509,9 +509,9 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
   .gd-steps { display: block; }
 }
 /* décalage de chaque scène (placé après les raccourcis « animation » qui le remettent à 0) */
-.gd-cap-txt.gs2, .gd-progress i.gs2 { animation-delay: 3s; }
-.gd-cap-txt.gs3, .gd-progress i.gs3 { animation-delay: 6s; }
-.gd-cap-txt.gs4, .gd-progress i.gs4 { animation-delay: 9s; }
+.gd-cap-txt.gs2, .gd-progress i.gs2 { animation-delay: 2s; }
+.gd-cap-txt.gs3, .gd-progress i.gs3 { animation-delay: 4s; }
+.gd-cap-txt.gs4, .gd-progress i.gs4 { animation-delay: 6s; }
 .gd-finger { z-index: 3; }
 
 /* Stats : menu des plages et cartes qu'on fait glisser d'une période à l'autre */
