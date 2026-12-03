@@ -167,3 +167,76 @@ here = os.path.dirname(os.path.abspath(__file__))
 path = os.path.join(here, '..', 'Nocta.xcodeproj', 'project.pbxproj')
 open(path, 'w').write(out)
 print('écrit :', os.path.normpath(path))
+
+# Schéma partagé : indispensable pour Xcode Cloud (il ne voit que les schémas partagés)
+ref = f'''<BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "{oid('T_Nocta')}"
+               BuildableName = "Nocta.app"
+               BlueprintName = "Nocta"
+               ReferencedContainer = "container:Nocta.xcodeproj">
+            </BuildableReference>'''
+SCHEME = f'''<?xml version="1.0" encoding="UTF-8"?>
+<Scheme
+   LastUpgradeVersion = "1600"
+   version = "1.7">
+   <BuildAction
+      parallelizeBuildables = "YES"
+      buildImplicitDependencies = "YES">
+      <BuildActionEntries>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            {ref}
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <TestAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      shouldUseLaunchSchemeArgsEnv = "YES">
+   </TestAction>
+   <LaunchAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      launchStyle = "0"
+      useCustomWorkingDirectory = "NO"
+      ignoresPersistentStateOnLaunch = "NO"
+      debugDocumentVersioning = "YES"
+      debugServiceExtension = "internal"
+      allowLocationSimulation = "YES">
+      <BuildableProductRunnable
+         runnableDebuggingMode = "0">
+         {ref}
+      </BuildableProductRunnable>
+   </LaunchAction>
+   <ProfileAction
+      buildConfiguration = "Release"
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      savedToolIdentifier = ""
+      useCustomWorkingDirectory = "NO"
+      debugDocumentVersioning = "YES">
+      <BuildableProductRunnable
+         runnableDebuggingMode = "0">
+         {ref}
+      </BuildableProductRunnable>
+   </ProfileAction>
+   <AnalyzeAction
+      buildConfiguration = "Debug">
+   </AnalyzeAction>
+   <ArchiveAction
+      buildConfiguration = "Release"
+      revealArchiveInOrganizer = "YES">
+   </ArchiveAction>
+</Scheme>
+'''
+sdir = os.path.join(here, '..', 'Nocta.xcodeproj', 'xcshareddata', 'xcschemes')
+os.makedirs(sdir, exist_ok=True)
+spath = os.path.join(sdir, 'Nocta.xcscheme')
+open(spath, 'w').write(SCHEME)
+print('écrit :', os.path.normpath(spath))
