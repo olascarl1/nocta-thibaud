@@ -188,9 +188,12 @@ struct DetailsView: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 16)
-            .padding(.top, 4)
+            .padding(.top, 12)
             .padding(.bottom, 30)
         }
+        // La fenêtre de l'extension reçoit les marges de sécurité de tout l'écran (encoche, en-tête…) :
+        // on les ignore, le cadre est déjà placé sous l'en-tête par l'app.
+        .ignoresSafeArea(.container, edges: .top)
         .background(GlowBackground())
     }
 }

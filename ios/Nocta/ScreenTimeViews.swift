@@ -37,18 +37,27 @@ struct ScreenTimeScreen: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 12) {
+            VStack(spacing: 0) {
                 Picker("Période", selection: $period) {
                     Text("Aujourd’hui").tag(0)
                     Text("7 jours").tag(1)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(.bar)
+                .zIndex(1)
 
+                // Le rapport est dessiné par l'extension, dans sa propre fenêtre : il ne connaît pas
+                // l'en-tête et peut déborder dessous. On le coupe à son cadre, sous le sélecteur.
                 DeviceActivityReport(.init("details"), filter: period == 0 ? ScreenTimeFilter.today() : ScreenTimeFilter.lastDays(7))
                     .id(period)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
             }
             .navigationTitle("Temps d’écran")
+            .navigationBarTitleDisplayMode(.inline) // titre compact : pas de grand titre posé sur le contenu
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { onClose() } label: { Label("Nuit", systemImage: "chevron.left") }

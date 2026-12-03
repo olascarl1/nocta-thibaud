@@ -4,6 +4,7 @@ import { lastDays, summary, streaks, weeks, months, advice } from '../stats.js';
 import { widgetSection, widgetFirst } from './widgets.js';
 import { nightScore, sobrietySummary, sobrietyTips } from '../filters.js';
 import { durationChart, scheduleChart, weeklyChart, distribution } from '../charts.js';
+import { isNative } from '../native.js';
 
 /** Plages proposées dans le menu en haut à droite */
 const RANGES = [
@@ -51,8 +52,13 @@ function rangeOf(state, card) {
 
 /** Période affichée par une carte : la plage choisie, reculée de `off` fois sa longueur (glissement). */
 function periodOf(state, card) {
+  return periodAt(state, card, state.ui.statsOffset?.[card] || 0);
+}
+
+/** Période d'une carte pour un recul donné (les pages voisines du carrousel) */
+function periodAt(state, card, offset) {
   const r = rangeOf(state, card);
-  const off = r.id === 'all' ? 0 : state.ui.statsOffset?.[card] || 0;
+  const off = r.id === 'all' ? 0 : offset;
   const days = card === 'weeks' && r.days <= 90 ? WEEKS_WINDOW : r.days;
   const end = addDays(r.end, -off * days);
   const start = addDays(end, -(days - 1));
@@ -91,6 +97,15 @@ function nav(p, card) {
 }
 
 const EMPTY = '<p class="sub per-empty">Pas de nuit sur cette période.</p>';
+
+/** Carrousel comme dans Santé : la période d'avant à gauche, celle d'après à droite.
+ *  On le fait glisser au doigt (défilement natif, aimanté page par page) ; quand il
+ *  s'arrête sur une autre page, la carte adopte cette période (voir settlePager). */
+function pager(state, card, p, draw) {
+  const offs = [p.canPrev ? p.off + 1 : null, p.off, p.canNext ? p.off - 1 : null].filter((o) => o != null);
+  const at = offs.indexOf(p.off);
+  return `<div class="pager" data-pager="${card}" data-at="${at}">${offs.map((o) => `<div class="pane" data-off="${o}">${draw(periodAt(state, card, o))}</div>`).join('')}</div>`;
+}
 
 // ---------------------------------------------------------------------------
 // Cartes : chacune se dessine seule, pour être remplacée quand on la fait glisser
@@ -143,9 +158,9 @@ const CARDS = {
   dur(ctx) {
     const { nights, settings } = ctx.state;
     const p = periodOf(ctx.state, 'dur');
-    return `<section class="card swipe" data-swipe="dur">
+    return `<section class="card has-pager" data-swipe="dur">
       <div class="card-head"><h2>Durée par nuit</h2>${nav(p, 'dur')}</div>
-      ${durationChart(nights, settings, p.days, p.end)}
+      ${pager(ctx.state, 'dur', p, (q) => durationChart(nights, settings, q.days, q.end))}
       <p class="hint">Les bandes de fond reprennent ton barème de couleurs.${p.days > 92 ? ` Un point = la moyenne ${p.days > 800 ? 'd’un mois' : 'd’une semaine'}.` : ''}</p>
     </section>`;
   },
@@ -153,9 +168,9 @@ const CARDS = {
   sched(ctx) {
     const { nights, settings } = ctx.state;
     const p = periodOf(ctx.state, 'sched');
-    return `<section class="card swipe" data-swipe="sched">
+    return `<section class="card has-pager" data-swipe="sched">
       <div class="card-head"><h2>Coucher et réveil</h2>${nav(p, 'sched')}</div>
-      ${scheduleChart(nights, settings, p.days, p.end)}
+      ${pager(ctx.state, 'sched', p, (q) => scheduleChart(nights, settings, q.days, q.end))}
       <div class="key"><span><i class="k-bar"></i>Sommeil${p.days > 92 ? ' (moyenne)' : ''}</span><span><i class="k-lat2"></i>Endormissement</span><span><i class="k-target"></i>Objectifs ${settings.targetBed} / ${settings.targetWake}</span></div>
     </section>`;
   },
@@ -164,10 +179,10 @@ const CARDS = {
     const { nights, settings } = ctx.state;
     const p = periodOf(ctx.state, 'weeks');
     const byMonth = p.days > 90;
-    const data = byMonth ? months(nights, settings, p.start, p.end) : weeks(nights, settings, 12, p.end);
-    return `<section class="card swipe" data-swipe="weeks">
+    const draw = (q) => weeklyChart(byMonth ? months(nights, settings, q.start, q.end) : weeks(nights, settings, 12, q.end), settings, { unit: byMonth ? 'month' : 'week' });
+    return `<section class="card has-pager" data-swipe="weeks">
       <div class="card-head"><h2>${byMonth ? 'Mois' : 'Semaines'}</h2>${nav(p, 'weeks')}</div>
-      ${weeklyChart(data, settings, { unit: byMonth ? 'month' : 'week' })}
+      ${pager(ctx.state, 'weeks', p, draw)}
       <p class="hint">Hauteur = score de qualité, couleur = niveau de la durée moyenne. Barre pâle = ${byMonth ? 'mois incomplet' : 'semaine en cours'}.</p>
     </section>`;
   },
@@ -261,9 +276,9 @@ export function render(ctx) {
 }
 
 /** Recule (dir = 1) ou avance (dir = -1) la période d'une carte et ne redessine que cette carte. */
-function shift(ctx, card, dir) {
+function shift(ctx, card, dir, anim = true) {
   const p = periodOf(ctx.state, card);
-  if (dir > 0 ? !p.canPrev : !p.canNext) return;
+  if (!dir || (dir > 0 ? !p.canPrev : !p.canNext)) return;
   ctx.state.ui.statsOffset = { ...ctx.state.ui.statsOffset, [card]: p.off + dir };
   const old = document.querySelector(`[data-swipe="${card}"]`);
   if (!old) return;
@@ -271,9 +286,64 @@ function shift(ctx, card, dir) {
   tpl.innerHTML = CARDS[card](ctx).trim();
   const el = tpl.content.firstElementChild;
   if (old.open) el.open = true;
-  el.classList.add(dir > 0 ? 'slide-prev' : 'slide-next');
+  if (anim) el.classList.add(dir > 0 ? 'slide-prev' : 'slide-next');
   old.replaceWith(el);
+  mountPagers(el);
 }
+
+// ---------------------------------------------------------------------------
+// Carrousels des graphiques
+
+/** Place chaque carrousel sur la période affichée (sans animation) et écoute ses arrêts. */
+function mountPagers(root = document) {
+  for (const el of root.querySelectorAll?.('[data-pager]') || []) {
+    if (el.dataset.ready) continue;
+    el.dataset.ready = '1';
+    const place = () => { el.scrollLeft = Number(el.dataset.at) * el.clientWidth; };
+    place();
+    requestAnimationFrame(place); // largeur définitive une fois la page posée
+    let timer = null;
+    el.addEventListener('scroll', () => {
+      const tip = document.getElementById('tip');
+      if (tip) tip.hidden = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => settlePager(el), 140);
+    }, { passive: true });
+  }
+}
+
+/** Le carrousel s'est arrêté : s'il montre une autre période, la carte la prend. */
+function settlePager(el) {
+  if (fingerDown) { setTimeout(() => settlePager(el), 140); return; }
+  if (!el.isConnected || !current) return;
+  const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+  if (i === Number(el.dataset.at)) return;
+  const pane = el.children[i];
+  if (!pane) return;
+  const card = el.dataset.pager;
+  const p = periodOf(current.state, card);
+  const off = Number(pane.dataset.off);
+  shift(current, card, off - p.off, false);
+}
+
+let fingerDown = false;
+document.addEventListener('touchstart', () => { fingerDown = true; }, { passive: true, capture: true });
+document.addEventListener('touchend', (e) => { fingerDown = e.touches.length > 0; }, { capture: true });
+document.addEventListener('touchcancel', () => { fingerDown = false; }, { capture: true });
+
+export function mounted(ctx) {
+  mountPagers(document);
+  // App iPhone : à l'arrivée sur Stats, on importe une fois tout l'historique de Santé (2 ans),
+  // pour pouvoir remonter les semaines et les mois en glissant.
+  const st = ctx.state.settings;
+  if (isNative && st.source === 'health' && !st.historyImported && !importing) {
+    importing = true;
+    ctx.syncHealth(730)
+      .then(() => { st.historyImported = true; ctx.persist(); })
+      .catch(() => {}); // un seul essai par lancement de l'app
+  }
+}
+let importing = false;
 
 // ---------------------------------------------------------------------------
 // Glissement au doigt : vers la droite = période précédente, vers la gauche = suivante.
@@ -293,7 +363,7 @@ document.addEventListener('touchstart', (e) => {
   swallowClick = false; // nouveau toucher : seul le clic qui suit un glissement est ignoré
   if (!current || current.state.view !== 'stats' || e.touches.length !== 1) return;
   const el = e.target.closest('[data-swipe]');
-  if (!el || e.target.closest('select, input, .per-btn')) return;
+  if (!el || e.target.closest('select, input, .per-btn, .pager')) return;
   const t = e.touches[0];
   drag = { el, card: el.dataset.swipe, x: t.clientX, y: t.clientY, dx: 0, axis: null };
 }, { passive: true });
@@ -354,6 +424,7 @@ export const actions = {
     const fresh = tpl.content.firstElementChild;
     if (old.open) fresh.open = true;
     old.replaceWith(fresh);
+    mountPagers(fresh);
   },
   'stats-shift': (el, ctx) => shift(ctx, el.dataset.card, Number(el.dataset.dir)),
 };

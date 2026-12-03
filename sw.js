@@ -6,7 +6,7 @@ const SHELL = [
   'js/app.js', 'js/util.js', 'js/thresholds.js', 'js/estimate.js', 'js/demo.js',
   'js/stats.js', 'js/storage.js', 'js/charts.js', 'js/native.js',
   'js/views/onboarding.js', 'js/views/today.js', 'js/views/filters.js', 'js/views/screen.js', 'js/filters.js', 'js/theme.js', 'js/views/calendar.js',
-  'js/views/stats.js', 'js/views/widgets.js', 'js/views/settings.js', 'js/views/editor.js', 'js/sheet-swipe.js',
+  'js/views/stats.js', 'js/views/widgets.js', 'js/views/settings.js', 'js/views/editor.js', 'js/views/night.js', 'js/sheet-swipe.js',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-512.png',
 ];
 

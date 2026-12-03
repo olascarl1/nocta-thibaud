@@ -14,11 +14,12 @@ import * as statsView from './views/stats.js';
 import * as widgets from './views/widgets.js';
 import * as settingsView from './views/settings.js';
 import * as editor from './views/editor.js';
+import { nightView, weekView } from './views/night.js';
 import './sheet-swipe.js'; // fermer les fenêtres du bas en les faisant glisser
 
-const VIEWS = { today, filters: filtersView, calendar, stats: statsView, settings: settingsView, screen: screenView };
+const VIEWS = { today, filters: filtersView, calendar, stats: statsView, settings: settingsView, screen: screenView, night: nightView, week: weekView };
 // Vues sans onglet : on garde l'onglet du parent allumé
-const PARENT_TAB = { screen: 'today' };
+const PARENT_TAB = { screen: 'today', night: 'today', week: 'today' };
 // Anciens liens #widgets → Stats (les widgets y sont présentés)
 const ALIASES = { widgets: 'stats' };
 const viewFromHash = () => { const h = location.hash.slice(1); return ALIASES[h] || (h in VIEWS ? h : null); };
@@ -42,7 +43,7 @@ const state = {
   dayUsage: stored?.dayUsage || {}, // temps d'écran par jour (date → minutes)
   ruleState: stored?.ruleState || {}, // état du jour des règles (minutes, ouvertures, session)
   view: viewFromHash() || 'today',
-  ui: { statsRange: 30, calMonth: lastNightKey().slice(0, 7), ob: { step: 0 }, modal: null, filterDraft: null },
+  ui: { statsRange: '7', calMonth: lastNightKey().slice(0, 7), ob: { step: 0 }, modal: null, filterDraft: null },
 };
 
 const app = document.getElementById('app');
@@ -122,6 +123,7 @@ function render() {
           <span>${t.label}</span>
         </button>`).join('')}
     </nav>`;
+  v.mounted?.(ctx); // la vue finit sa mise en place une fois dans la page (carrousels…)
   syncSlots();
 }
 

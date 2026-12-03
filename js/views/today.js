@@ -18,7 +18,7 @@ export function weekStrip(nights, end, cuts) {
   return `<div class="week-strip">${days.map((d) => {
     const n = d.night;
     const c = n ? LEVELS[levelIndex(n.duration, cuts)].color : null;
-    return `<button class="ws-day" data-action="edit" data-key="${d.key}"
+    return `<button class="ws-day" data-action="${n ? 'night-open' : 'edit'}" data-key="${d.key}"
       ${n ? `data-tip="${fmtNightLabel(d.key, { long: true })}\n${fmtDur(n.duration)} · ${LEVELS[levelIndex(n.duration, cuts)].name}"` : ''}>
       <span class="ws-dot" style="${c ? `background:${c}` : ''}"></span>
       <span class="ws-l">${DOW_LETTER[dowMon(d.key)]}</span>
@@ -159,9 +159,9 @@ export function render(ctx) {
   const tf = tonightFilter(state);
 
   return `${header}
-    <section class="card hero" style="--c:${lv.color}">
+    <section class="card hero tappable" style="--c:${lv.color}" data-action="night-open" data-key="${key}" aria-label="Voir le détail de la nuit">
       <div class="hero-top">
-        <p class="eyebrow">${stale ? 'Dernière nuit enregistrée' : 'Cette nuit'} · ${fmtNightLabel(key)}</p>
+        <p class="eyebrow">${stale ? 'Dernière nuit enregistrée' : 'Cette nuit'} · ${fmtNightLabel(key)} <span class="chev">›</span></p>
         <button class="link" data-action="edit" data-key="${key}">Corriger</button>
       </div>
       <div class="hero-main">
@@ -191,9 +191,10 @@ export function render(ctx) {
     ${screenCard(state)}
 
     <section class="card">
-      <div class="card-head"><h2>7 dernières nuits</h2>${weekLv ? `<span class="pill" style="--c:${weekLv.color}">Moy. ${fmtDur(week.avgDur)}</span>` : ''}</div>
+      <button class="card-head as-link" data-action="week-open"><h2>7 dernières nuits</h2><span class="muted">${weekLv ? `<span class="pill" style="--c:${weekLv.color}">Moy. ${fmtDur(week.avgDur)}</span>` : ''} <span class="chev">›</span></span></button>
       ${weekStrip(nights, end, settings.cuts)}
       ${prevWeek.n && week.n ? `<p class="meta">7 nuits d’avant : ${fmtDur(prevWeek.avgDur)} en moyenne (${LEVELS[prevWeek.level].adj}). Couleur = durée moyenne.</p>` : ''}
+      <button class="link more" data-action="week-open">Voir le détail des 7 nuits ›</button>
     </section>
 
     ${streaksCard(state, st)}

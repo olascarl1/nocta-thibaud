@@ -532,6 +532,41 @@ pre.code { background: #05050a; border: 1px solid var(--line); border-radius: 12
 .table-card summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; list-style: none; }
 .table-card summary::-webkit-details-marker { display: none; }
 .table-card summary .per-nav { font-weight: 400; }
+/* Carrousel des graphiques (Stats) : glisser au doigt pour changer de période, comme dans Santé */
+.pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y; margin: 0 -4px; }
+.pager::-webkit-scrollbar { display: none; }
+.pager > .pane { flex: 0 0 100%; min-width: 0; padding: 0 4px; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
+/* Pages de détail (nuit, 7 nuits) */
+.tappable { cursor: pointer; transition: transform .12s ease; }
+.tappable:active { transform: scale(.99); }
+.hero-top .chev, .card-head .chev { color: var(--muted); }
+.screen-top { align-items: flex-end; }
+.screen-top .per-nav { margin-bottom: 4px; }
+.d-list { display: grid; }
+.d-list.sep { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
+.d-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.d-row:last-child { border-bottom: 0; }
+.d-row > span { color: var(--text-2); }
+.d-row > b { font-size: 15px; font-weight: 600; text-align: right; }
+.d-row > small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; margin-top: 1px; }
+.d-row > b.up, .d-row small .up { color: #00C7BE; }
+.d-row > b.down, .d-row small .down { color: #FF9F43; }
+.lv-scale { position: relative; margin: 4px 2px 18px; }
+.lv-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; gap: 2px; }
+.lv-bar i { display: block; flex: 1; height: 100%; opacity: .85; }
+.lv-mark { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 3px; background: var(--text); box-shadow: 0 0 0 2px var(--surface); }
+.lv-ticks span { position: absolute; top: 12px; transform: translateX(-50%); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.n-list { display: grid; }
+.n-row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); text-align: left; width: 100%; font: inherit; color: inherit; }
+.n-row:last-child { border-bottom: 0; }
+.n-row.empty { color: var(--muted); font-size: 13px; }
+.n-day { width: 84px; font-size: 13px; color: var(--text-2); }
+.n-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.n-main { flex: 1; display: flex; flex-direction: column; }
+.n-main small { color: var(--muted); font-size: 12px; }
+.n-score { font-weight: 600; color: var(--text-2); }
+.n-row .chev { color: var(--muted); }
+.link.more { display: block; margin-top: 10px; font-size: 13.5px; }
 .slide-prev { animation: slide-prev .3s cubic-bezier(.2, .9, .3, 1); }
 .slide-next { animation: slide-next .3s cubic-bezier(.2, .9, .3, 1); }
 @keyframes slide-prev { from { transform: translateX(-32px); opacity: .15; } }
